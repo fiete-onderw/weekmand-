@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="nl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#2c7a4b" />
+    <meta name="description" content="Weekmenu en boodschappenlijst op basis van je profiel en supermarktprijzen." />
+    <title>Weekmand</title>
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Weekmand</h1>
+    </header>
+
+    <!-- Hier tekent de router het actieve scherm in (zie src/ui/router.js). -->
+    <main id="app" tabindex="-1">
+      <noscript>Weekmand heeft JavaScript nodig. Zet JavaScript aan in je browser.</noscript>
+    </main>
+
+    <!-- Tabbalk onderin: goed bereikbaar met één duim. -->
+    <nav class="tabbar" aria-label="Hoofdmenu">
+      <a href="#/profiel" data-route="profiel"><span class="icon" aria-hidden="true">👤</span>Profiel</a>
+      <a href="#/winkels" data-route="winkels"><span class="icon" aria-hidden="true">🏪</span>Winkels</a>
+      <a href="#/menu" data-route="menu"><span class="icon" aria-hidden="true">🍽️</span>Menu</a>
+      <a href="#/lijst" data-route="lijst"><span class="icon" aria-hidden="true">🛒</span>Lijst</a>
+    </nav>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

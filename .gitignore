@@ -1,0 +1,9 @@
+# Geïnstalleerde pakketten (worden opnieuw gemaakt met `npm install`)
+node_modules/
+
+# Resultaat van `npm run build` (wordt later door GitHub Actions gemaakt)
+dist/
+
+# Editor- en systeembestanden
+.DS_Store
+*.log
