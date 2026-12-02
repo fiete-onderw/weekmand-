@@ -7,12 +7,19 @@ export function registerServiceWorker() {
   window.addEventListener('load', async () => {
     try {
       const reg = await navigator.serviceWorker.register('./sw.js');
+      // Alleen herladen als de gebruiker zelf op "Vernieuwen" tikte. Bij de allereerste
+      // installatie neemt de service worker ook de controle over; dan NIET herladen,
+      // anders raakt een nieuwe gebruiker zijn invoer kwijt.
+      let accepted = false;
       const offerUpdate = (worker) => {
         const bar = h(
           'div',
           { class: 'update-bar', role: 'status' },
           h('span', {}, 'Er is een nieuwe versie van Weekmand.'),
-          h('button', { type: 'button', class: 'btn btn-primary', onclick: () => worker.postMessage('skipWaiting') }, 'Vernieuwen'),
+          h('button', { type: 'button', class: 'btn btn-primary', onclick: () => {
+            accepted = true;
+            worker.postMessage('skipWaiting');
+          } }, 'Vernieuwen'),
         );
         document.body.append(bar);
       };
@@ -23,10 +30,9 @@ export function registerServiceWorker() {
           if (worker.state === 'installed' && navigator.serviceWorker.controller) offerUpdate(worker);
         });
       });
-      let reloaded = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (!reloaded) {
-          reloaded = true;
+        if (accepted) {
+          accepted = false;
           location.reload();
         }
       });

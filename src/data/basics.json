@@ -1,0 +1,42 @@
+[
+ {
+  "ingredient": "volkorenbrood",
+  "perAdultPerWeek": 500,
+  "alt": "glutenvrij-brood"
+ },
+ {
+  "ingredient": "melk",
+  "perAdultPerWeek": 700,
+  "alt": "sojadrink"
+ },
+ {
+  "ingredient": "kaas-plakken",
+  "perAdultPerWeek": 200,
+  "alt": "hummus"
+ },
+ {
+  "ingredient": "boter",
+  "perAdultPerWeek": 100,
+  "alt": "plantaardige-margarine"
+ },
+ {
+  "ingredient": "yoghurt",
+  "perAdultPerWeek": 500,
+  "alt": "sojayoghurt"
+ },
+ {
+  "ingredient": "appel",
+  "perAdultPerWeek": 4,
+  "alt": null
+ },
+ {
+  "ingredient": "banaan",
+  "perAdultPerWeek": 4,
+  "alt": null
+ },
+ {
+  "ingredient": "jam",
+  "perAdultPerWeek": 100,
+  "alt": null
+ }
+]

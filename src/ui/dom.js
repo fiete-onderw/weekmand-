@@ -28,6 +28,7 @@ export function toast(text) {
   if (!el) {
     el = h('div', { class: 'save-toast global', role: 'status', 'aria-live': 'polite' });
     document.body.append(el);
+    window.addEventListener('hashchange', () => el.classList.remove('visible')); // niet over het volgende scherm
   }
   el.textContent = text;
   el.classList.add('visible');

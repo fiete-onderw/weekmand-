@@ -129,15 +129,12 @@ export function renderProfileView(container, { store }) {
     const status = container.querySelector('#pf-completeness');
     const missing = missingFields(current);
     status.className = missing.length ? 'notice notice-warn' : 'notice notice-ok';
-    status.replaceChildren();
-    status.append(missing.length ? `Nog in te vullen: ${missing.join(', ')}.` : '✓ Je profiel is compleet. ');
-    if (!missing.length) {
-      const next = document.createElement('a');
-      next.href = '#/winkels';
-      next.className = 'next-link';
-      next.textContent = 'Volgende: kies je winkels →';
-      status.append(next);
-    }
+    container.querySelector('#pf-completeness-text').textContent = missing.length
+      ? `Nog in te vullen: ${missing.join(', ')}.`
+      : '✓ Je profiel is compleet.';
+    // De links blijven hetzelfde element (alleen tonen/verbergen). Opnieuw maken zou een tik
+    // kunnen "missen" als het budgetveld net de focus verliest.
+    for (const link of container.querySelectorAll('.pf-next')) link.hidden = missing.length > 0;
   }
 
   // ---- gebeurtenissen ----
@@ -272,7 +269,10 @@ function template({ firstVisit, persistent }) {
              Je profiel wordt daarom niet onthouden als je de app sluit.
            </p>`
     }
-    <p id="pf-completeness" class="notice" aria-live="polite"></p>
+    <p id="pf-completeness" class="notice">
+      <span id="pf-completeness-text" aria-live="polite"></span>
+      <a href="#/winkels" class="next-link pf-next" hidden>Volgende: kies je winkels →</a>
+    </p>
 
     <form id="profile-form" novalidate>
       <fieldset class="card">
@@ -358,6 +358,7 @@ function template({ firstVisit, persistent }) {
         ${PRIORITIES.map(slider).join('')}
       </fieldset>
 
+      <a href="#/winkels" id="pf-next-bottom" class="btn btn-primary btn-block pf-next" hidden>Volgende: kies je winkels →</a>
       <button type="button" id="pf-reset" class="danger-btn">Profiel wissen</button>
     </form>
 
