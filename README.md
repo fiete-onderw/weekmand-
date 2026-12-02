@@ -4,6 +4,16 @@ Gratis web-app (PWA) die een weekmenu en een complete boodschappenlijst maakt, a
 
 **Status:** fase 1 van 6 (projectopzet + profielscherm + opslag). Zie `docs/` voor het data-onderzoek en de genomen beslissingen.
 
+**Live versie:** https://fiete-onderw.github.io/weekmand-/
+
+## Publiceren
+
+Elke push naar de standaardbranch wordt automatisch getest, gebouwd en gepubliceerd op GitHub Pages (zie `.github/workflows/pages.yml`). Falen de tests, dan wordt er niets gepubliceerd. Op andere branches draaien alleen de tests en de build.
+
+Voortgang en fouten zie je op GitHub onder het tabblad **Actions**.
+
+Eenmalige instelling (al gedaan als de live versie werkt): **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
 ## Zelf draaien
 
 Je hebt [Node.js](https://nodejs.org/) nodig, versie **22.12 of nieuwer** (kies de "LTS"-versie op de website). Controleer je versie met `node --version`.

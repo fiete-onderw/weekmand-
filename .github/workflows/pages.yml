@@ -1,0 +1,72 @@
+# Testen, bouwen en publiceren op GitHub Pages.
+#
+# Wat gebeurt er?
+# - Bij elke push (op elke branch): tests draaien en de app bouwen.
+# - Alleen op de standaardbranch: het resultaat publiceren op GitHub Pages.
+# - Falen de tests, dan wordt er niets gepubliceerd.
+#
+# Eenmalig nodig: Settings → Pages → Build and deployment → Source: "GitHub Actions".
+
+name: Testen en publiceren
+
+on:
+  push:
+    branches: ['**']
+  workflow_dispatch: # handmatig starten via het tabblad Actions
+
+# Standaard mag de workflow alleen lezen; het publiceren krijgt hieronder extra rechten.
+permissions:
+  contents: read
+
+# Nooit twee publicaties tegelijk voor dezelfde branch.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Testen en bouwen
+    runs-on: ubuntu-latest
+    steps:
+      - name: Code ophalen
+        uses: actions/checkout@v7
+
+      - name: Node.js installeren
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Pakketten installeren (exact volgens package-lock.json)
+        run: npm ci
+
+      - name: Tests draaien
+        run: npm test
+
+      - name: App bouwen
+        run: npm run build
+
+      - name: Gebouwde app klaarzetten voor GitHub Pages
+        if: github.ref_name == github.event.repository.default_branch
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: dist
+
+  deploy:
+    name: Publiceren op GitHub Pages
+    needs: build
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write # mag naar GitHub Pages publiceren
+      id-token: write # bewijst aan GitHub Pages dat dit echt jouw workflow is
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Controleren of GitHub Pages aanstaat
+        uses: actions/configure-pages@v6
+
+      - name: Publiceren
+        id: deployment
+        uses: actions/deploy-pages@v5

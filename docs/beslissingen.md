@@ -22,6 +22,12 @@ Een logboek van keuzes die afwijken van het oorspronkelijke plan of die later be
 - **Voorkeuren** (goedkoop / gezond / afwisselend) zijn drie schuifjes van 0 t/m 4. Die worden in fase 2 gewichten in de scorefunctie.
 - **Halal:** de app belooft alleen recepten zonder varkensvlees en alcohol; of het vlees halal is, staat op het etiket. Dit staat als uitleg in de app.
 
+## 2026-12-02: GitHub Pages naar voren gehaald (uit fase 6)
+
+**Waarom:** zo kan elke fase direct op de telefoon getest worden, zonder Node lokaal te draaien.
+**Hoe:** GitHub Actions-workflow `.github/workflows/pages.yml`. Tests + build bij elke push; publiceren alleen vanaf de standaardbranch en alleen als de tests slagen.
+**Wat blijft in fase 6:** manifest, service worker en offline gebruik (de "installeerbare app"-kant).
+
 ## Nog open (nodig vóór fase 3)
 
 - Wat doen we met ketens waarvan de prijzen verouderd zijn (AH, Plus, Dirk, …)?
