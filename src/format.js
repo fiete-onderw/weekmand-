@@ -1,0 +1,55 @@
+// Opmaak van bedragen, hoeveelheden en datums in Nederlandse notatie.
+
+/** 3.5 → "€ 3,50" */
+export function euro(amount) {
+  return '€ ' + Number(amount).toFixed(2).replace('.', ',');
+}
+
+/** Prijs per kg / liter / stuk als tekst. `valuePerUnit` is per gram, ml of stuk. */
+export function unitPriceText(valuePerUnit, ingredient) {
+  if (ingredient.unit === 'g') return `${euro(valuePerUnit * 1000)}/kg`;
+  if (ingredient.unit === 'ml') return `${euro(valuePerUnit * 1000)}/liter`;
+  return `${euro(valuePerUnit)}/stuk`;
+}
+
+const dec = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+
+/** Hoeveelheid leesbaar: 1250 g → "1,3 kg", 2.5 stuk → "2½ stuks". */
+export function formatAmount(amount, unit) {
+  if (unit === 'g' || unit === 'ml') {
+    const big = unit === 'g' ? 'kg' : 'liter';
+    if (amount >= 1000) return `${dec(amount / 1000)} ${big}`;
+    const rounded = amount >= 100 ? Math.round(amount / 10) * 10 : Math.max(1, Math.round(amount));
+    return `${rounded} ${unit}`;
+  }
+  const n = Math.max(0.5, Math.ceil(amount * 2) / 2);
+  const text = Number.isInteger(n) ? String(n) : n < 1 ? '½' : `${Math.floor(n)}½`;
+  return `${text} ${n <= 1 ? 'stuk' : 'stuks'}`;
+}
+
+/** "2026-11-25" → "25 nov 2026" */
+export function formatDate(isoDate) {
+  if (!isoDate) return 'onbekend';
+  const d = new Date(`${isoDate.slice(0, 10)}T12:00:00`);
+  return d.toLocaleDateString('nl-NL', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/** Aantal hele dagen tussen een datum en vandaag. */
+export function daysSince(isoDate, today = new Date()) {
+  if (!isoDate) return null;
+  const then = new Date(`${isoDate.slice(0, 10)}T12:00:00`);
+  return Math.max(0, Math.round((today - then) / 86400000));
+}
+
+/**
+ * Hoe vers zijn de prijzen van een keten?
+ * @returns {{level:'actueel'|'oud'|'verouderd'|'leeg'|'onbekend', label:string}}
+ */
+export function freshness(chain, today = new Date()) {
+  if (!chain.productCount) return { level: 'leeg', label: 'Geen prijsdata beschikbaar' };
+  const days = daysSince(chain.lastChanged, today);
+  if (days === null) return { level: 'onbekend', label: 'Datum van de prijzen onbekend' };
+  if (days <= 14) return { level: 'actueel', label: `Actueel (prijzen van ${formatDate(chain.lastChanged)})` };
+  if (days <= 60) return { level: 'oud', label: `Prijzen van ${formatDate(chain.lastChanged)} (${Math.round(days / 7)} weken oud)` };
+  return { level: 'verouderd', label: `Verouderd: prijzen van ${formatDate(chain.lastChanged)}` };
+}

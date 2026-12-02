@@ -7,3 +7,4 @@ dist/
 # Editor- en systeembestanden
 .DS_Store
 *.log
+public/data/

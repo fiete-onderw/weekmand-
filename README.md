@@ -2,7 +2,7 @@
 
 Gratis web-app (PWA) die een weekmenu en een complete boodschappenlijst maakt, afgestemd op jouw huishouden, dieet en budget. Geen account: alles blijft op je eigen toestel.
 
-**Status:** fase 1 van 6 (projectopzet + profielscherm + opslag). Zie `docs/` voor het data-onderzoek en de genomen beslissingen.
+**Status:** alle 6 fases gebouwd: profiel, winkels (ook via locatie), weekmenu met uitlegbare scores, boodschappenlijst met prijzen en afvinken, offline gebruik. Zie `docs/` voor het data-onderzoek en de genomen beslissingen.
 
 **Live versie:** https://fiete-onderw.github.io/weekmand-/
 
@@ -23,6 +23,7 @@ git clone https://github.com/fiete-onderw/weekmand-.git
 cd weekmand-
 git checkout claude/nice-gauss-uep14h
 npm install
+npm run data   # prijsdata ophalen (eenmalig, of als je verse prijzen wilt)
 npm run dev
 ```
 
@@ -44,6 +45,7 @@ Open dan op je telefoon het adres achter `Network:` (bijvoorbeeld `http://192.16
 | `npm test` | Draait de automatische tests (map `tests/`) |
 | `npm run build` | Maakt de statische bestanden voor publicatie (map `dist/`) |
 | `npm run preview` | Bekijkt het resultaat van `build` lokaal |
+| `npm run data` | Haalt Checkjebon-prijzen op en maakt `public/data/` (gebeurt online elke ochtend automatisch) |
 
 ## Opbouw van de code
 
@@ -54,14 +56,30 @@ src/profile.js           profiel: keuzelijsten, standaardwaarden, controles (gee
 src/storage.js           opslaan/laden op het toestel (localStorage, met versienummer)
 src/ui/router.js         welk scherm je ziet (#/profiel, #/menu, …)
 src/ui/profileView.js    het profielformulier
-src/ui/placeholderView.js tijdelijke schermen voor latere fases
+src/state.js             wat de app onthoudt (winkels, menu, vinkjes, voorraad, productkeuzes)
+src/format.js            bedragen, hoeveelheden en datums in Nederlandse notatie
+src/data/                recepten, ingrediënten, ontbijt/lunch-producten, vaste lijsten, prijsdata laden
+src/planner/config.js    ★ de gewichten van het scoresysteem — hier mag je mee spelen
+src/planner/planner.js   menuplanner (filters, score, budget, uitleg)
+src/matching/match.js    ingrediënt → supermarktproduct (zoektermen, verpakking, zekerheid)
+src/list/                prijzen kiezen en boodschappenlijst samenstellen
+src/stores/nearby.js     supermarkten in de buurt via OpenStreetMap
+src/ui/                  de schermen (profiel, winkels, menu, lijst)
+src/pwa.js, public/sw.js offline gebruik en "nieuwe versie"-melding
+scripts/                 prijsdata verwerken (draait dagelijks in GitHub Actions)
 src/style.css            opmaak (kleuren bovenaan als variabelen, ook donkere modus)
 tests/                   automatische tests van de logica
 docs/                    onderzoek en beslissingen
 ```
 
-Regel: **logica** (`profile.js`, `storage.js`, straks `planner/`, `matching/`) bevat geen HTML, zodat je het los kunt testen. **Schermen** staan in `src/ui/`.
+Regel: **logica** (`profile.js`, `storage.js`, `planner/`, `matching/`, `list/`) bevat geen HTML, zodat je het los kunt testen. **Schermen** staan in `src/ui/`.
 
 ## Bronnen en licenties
 
-- Prijsdata (vanaf fase 3): [Checkjebon](https://github.com/supermarkt/checkjebon), MIT-licentie, © 2022 supermarkt.
+- Prijsdata: [Checkjebon](https://github.com/supermarkt/checkjebon), MIT-licentie, © 2022 supermarkt.
+- Winkels in de buurt: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-bijdragers (ODbL), via de Overpass API.
+- Recepten: zelf geschreven voor Weekmand.
+
+## Spelen met de planner
+
+Open `src/planner/config.js`. Elk gewicht staat erin met uitleg. Verhoog bijvoorbeeld `leftover` om restjes zwaarder te laten wegen, of `repeatMain` (negatief) om herhaling harder te straffen. Draai daarna `npm test` en kijk in de app wat er verandert.

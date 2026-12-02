@@ -533,3 +533,570 @@ input:focus {
     transition: none !important;
   }
 }
+
+/* ======================================================================
+   Fase 2-6: knoppen, winkels, menu, lijst, panelen
+   ====================================================================== */
+
+.next-link {
+  color: var(--accent-strong);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pill small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+  opacity: 0.8;
+  margin-left: 6px;
+}
+
+.pill span:has(small) {
+  flex-wrap: wrap;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+.card-title {
+  margin: 0 0 8px;
+  font-size: 1.15rem;
+}
+
+.loading {
+  color: var(--muted);
+  padding: 24px 0;
+}
+
+/* ---- Knoppen ---- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--tap);
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 2px solid transparent;
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-secondary {
+  background: var(--surface);
+  color: var(--accent-strong);
+  border-color: var(--accent);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--muted);
+}
+
+.btn-block {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.btn:focus-visible,
+.store-row:focus-visible,
+.option:focus-visible,
+.item-choose:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.action-stack {
+  display: grid;
+  gap: 4px;
+  margin: 8px 0 16px;
+}
+
+/* ---- Labels voor status ---- */
+.badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: var(--field-bg);
+  border: 1px solid var(--border);
+}
+
+.badge-actueel {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+}
+
+.badge-oud,
+.badge-onbekend {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+
+.badge-verouderd {
+  background: color-mix(in srgb, var(--error) 14%, var(--surface));
+  border-color: var(--error);
+}
+
+.badge-leeg {
+  opacity: 0.75;
+}
+
+/* ---- Winkels ---- */
+.store-list {
+  display: grid;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.store-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px 12px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.store-row.selected {
+  border-color: var(--accent);
+  background: var(--ok-bg);
+}
+
+.store-row:disabled,
+.store-row.disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.store-check {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 2px solid var(--border);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  color: var(--on-accent);
+}
+
+.store-row.selected .store-check {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.store-text {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+
+.store-text .hint {
+  margin: 0;
+}
+
+/* ---- Lege staat ---- */
+.empty-state {
+  text-align: center;
+}
+
+.empty-state .big {
+  font-size: 3rem;
+  margin: 0;
+}
+
+/* ---- Samenvatting en budget ---- */
+.summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 1.1rem;
+}
+
+.summary-row strong {
+  font-size: 1.5rem;
+}
+
+.budget-bar {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--field-bg);
+  border: 1px solid var(--border);
+  overflow: hidden;
+  margin-top: 10px;
+}
+
+.budget-bar span {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.budget-bar.near span {
+  background: var(--warn-border);
+}
+
+.budget-bar.over span {
+  background: var(--error);
+}
+
+.store-totals,
+.freshness {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 0;
+  display: grid;
+  gap: 6px;
+}
+
+.store-totals li {
+  display: flex;
+  justify-content: space-between;
+}
+
+.progress {
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+
+/* ---- Menu ---- */
+.day-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.day-head h3 {
+  margin: 0;
+  font-size: 0.95rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.day.locked {
+  border-color: var(--accent);
+}
+
+.day.skipped {
+  opacity: 0.85;
+}
+
+.day.skipped .btn {
+  margin-top: 10px;
+}
+
+.dish {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 6px 0 2px;
+}
+
+.day .hint {
+  margin: 0 0 8px;
+}
+
+.reasons {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+  display: grid;
+  gap: 4px;
+  font-size: 0.93rem;
+}
+
+.reasons li::before {
+  content: '✓ ';
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.day-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.day-actions .btn {
+  flex: 1 1 auto;
+}
+
+details.recipe {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 8px;
+}
+
+details.recipe summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  color: var(--accent-strong);
+  cursor: pointer;
+}
+
+details.recipe h4 {
+  margin: 8px 0 4px;
+}
+
+.ingredients {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.ingredients li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.steps {
+  padding-left: 22px;
+  margin: 0;
+}
+
+.steps li {
+  margin-bottom: 6px;
+}
+
+/* ---- Boodschappenlijst ---- */
+.store-section {
+  margin-top: 20px;
+}
+
+.store-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 1.25rem;
+  margin: 0 0 10px;
+}
+
+.dept {
+  padding: 8px 12px;
+}
+
+.dept-title {
+  margin: 6px 4px 4px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.item {
+  border-top: 1px solid var(--border);
+}
+
+.dept-title + .item,
+.dept > .item:first-child {
+  border-top: 0;
+}
+
+.item-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 8px 4px;
+  cursor: pointer;
+}
+
+.check {
+  flex: none;
+  appearance: none;
+  -webkit-appearance: none;
+  width: 30px;
+  height: 30px;
+  margin: 0;
+  border: 2px solid var(--accent);
+  border-radius: 8px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  cursor: pointer;
+}
+
+.check:checked {
+  background: var(--accent);
+}
+
+.check:checked::after {
+  content: '✓';
+  color: var(--on-accent);
+  font-weight: 800;
+  font-size: 1.1rem;
+}
+
+.check:focus-visible {
+  outline: 3px solid var(--accent-strong);
+  outline-offset: 2px;
+}
+
+.item-text {
+  display: grid;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.item-name strong {
+  font-size: 1.02rem;
+}
+
+.hint-inline,
+.item-product,
+.item-uses {
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.item-product {
+  overflow-wrap: anywhere;
+}
+
+.item-uses {
+  font-size: 0.8rem;
+}
+
+.item-price {
+  flex: none;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.item-main:has(.check:checked) .item-text,
+.item-main:has(.check:checked) .item-price {
+  opacity: 0.5;
+  text-decoration: line-through;
+}
+
+.item-choose {
+  display: block;
+  width: calc(100% - 46px);
+  margin: -4px 0 8px 46px;
+  min-height: 40px;
+  padding: 6px 10px;
+  text-align: left;
+  font: inherit;
+  font-size: 0.88rem;
+  color: var(--accent-strong);
+  background: transparent;
+  border: 1px dashed var(--border);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.item-choose.uncertain {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--text);
+  font-weight: 600;
+}
+
+/* ---- Paneel van onderen ---- */
+dialog.sheet {
+  width: 100%;
+  max-width: var(--content-w);
+  max-height: 85vh;
+  margin: auto auto 0;
+  padding: 0;
+  border: 0;
+  border-radius: 18px 18px 0 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+dialog.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.sheet-head {
+  position: sticky;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.sheet-head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.sheet-body {
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+}
+
+.option-list {
+  display: grid;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 10px 12px;
+  text-align: left;
+  font: inherit;
+  color: var(--text);
+  background: var(--field-bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+/* ---- Nieuwe versie beschikbaar ---- */
+.update-bar {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px);
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: calc(var(--content-w) - 24px);
+  margin: 0 auto;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--text);
+  color: var(--bg);
+}

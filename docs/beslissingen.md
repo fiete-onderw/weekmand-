@@ -28,7 +28,22 @@ Een logboek van keuzes die afwijken van het oorspronkelijke plan of die later be
 **Hoe:** GitHub Actions-workflow `.github/workflows/pages.yml`. Tests + build bij elke push; publiceren alleen vanaf de standaardbranch en alleen als de tests slagen.
 **Wat blijft in fase 6:** manifest, service worker en offline gebruik (de "installeerbare app"-kant).
 
-## Nog open (nodig vóór fase 3)
+## 2026-12-02: Verouderde ketens en eigen dataverwerking (fase 3)
 
-- Wat doen we met ketens waarvan de prijzen verouderd zijn (AH, Plus, Dirk, …)?
-- Komt er een eigen GitHub Action (per-keten datum, kleinere bestanden), ook al is die voor CORS niet nodig?
+De gebruiker vroeg om alle fases door te bouwen; deze twee open vragen zijn beslist volgens het advies uit fase 0. Terugdraaien kan.
+- **Verouderde ketens:** alle ketens zijn kiesbaar, met per keten de datum van de prijzen. Label: *actueel* (≤ 14 dagen), *x weken oud* (≤ 60 dagen), *verouderd* (> 60 dagen). Ketens zonder data (ALDI, Ekoplaza) zijn niet kiesbaar.
+- **Dataverwerking:** geen apart kopieerproces, maar een stap in de bestaande workflow (`npm run data`, `scripts/prepare-data.mjs`), die ook elke ochtend draait. Het script bewaart per keten alleen producten die bij onze ingrediënten passen (≈ 10 MB → enkele tientallen kB per keten) en houdt per keten bij wanneer de prijzen echt veranderden (vergelijking met de vorige live versie; startwaarden in `scripts/freshness-seed.json`).
+- **Matching gebeurt vooraf** (in de workflow); de app kiest per ingrediënt het product met de laagste totaalprijs voor de benodigde hoeveelheid.
+
+## 2026-12-02: Profiel uitgebreid met favoriete keukens
+
+11 keukens, ingedeeld naar Allerhande (AH): Hollands, Italiaans, Mediterraan, Midden-Oosters, Indiaas, Indisch, Surinaams, Chinees, Thais, Japans & Koreaans, Mexicaans. Aangevinkte keukens krijgen pluspunten (geen harde filter).
+
+## 2026-12-02: Kleine ontwerpkeuzes fase 2-6
+
+- **Kind = halve portie** (`childPortion` in `src/planner/config.js`).
+- **Voorraadkast** (zout, olie, kruiden …): eenmalig aanvinken wat je in huis hebt; de rest komt met prijs op de lijst.
+- **Afdeling "Brood"** toegevoegd aan de 6 afdelingen uit het plan.
+- **Gezond** = gram groente per portie (Voedingscentrum adviseert 250 g per dag), min punten voor bewerkt vlees.
+- **Budget:** past de week niet, dan ruilt de planner gerechten voor goedkopere (vastgezette dagen blijven). Lukt het niet, dan zegt de app hoeveel je erboven zit.
+- **Service worker met de hand geschreven** (± 70 regels) in plaats van een plugin: kleiner en te begrijpen.

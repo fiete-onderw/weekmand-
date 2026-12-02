@@ -10,6 +10,7 @@
 import {
   DIETS,
   ALLERGENS,
+  CUISINES,
   COOKING_TIME_OPTIONS,
   PRIORITIES,
   PRIORITY_LEVELS,
@@ -30,7 +31,7 @@ const SAVE_DELAY_MS = 300;
 /** Steppers (− / +) in het formulier, met hun grenzen. */
 const STEPPERS = [
   { name: 'adults', label: 'Volwassenen', limits: LIMITS.adults },
-  { name: 'children', label: 'Kinderen', limits: LIMITS.children },
+  { name: 'children', label: 'Kinderen', limits: LIMITS.children, hint: 'Een kind telt als een halve portie.' },
   {
     name: 'dinnersPerWeek',
     label: 'Avondmaaltijden per week',
@@ -128,7 +129,15 @@ export function renderProfileView(container, { store }) {
     const status = container.querySelector('#pf-completeness');
     const missing = missingFields(current);
     status.className = missing.length ? 'notice notice-warn' : 'notice notice-ok';
-    status.textContent = missing.length ? `Nog in te vullen: ${missing.join(', ')}.` : '✓ Je profiel is compleet.';
+    status.replaceChildren();
+    status.append(missing.length ? `Nog in te vullen: ${missing.join(', ')}.` : '✓ Je profiel is compleet. ');
+    if (!missing.length) {
+      const next = document.createElement('a');
+      next.href = '#/winkels';
+      next.className = 'next-link';
+      next.textContent = 'Volgende: kies je winkels →';
+      status.append(next);
+    }
   }
 
   // ---- gebeurtenissen ----
@@ -204,6 +213,9 @@ function fillForm(form, profile) {
   for (const input of form.querySelectorAll('input[name="allergens"]')) {
     input.checked = profile.allergens.includes(input.value);
   }
+  for (const input of form.querySelectorAll('input[name="favoriteCuisines"]')) {
+    input.checked = profile.favoriteCuisines.includes(input.value);
+  }
   el.dislikes.value = profile.dislikes.join(', ');
   el.weeklyBudget.value = profile.weeklyBudget === null ? '' : formatEuroInput(profile.weeklyBudget);
   checkRadio(form, 'maxCookingTimeWeekday', profile.maxCookingTimeWeekday ?? 'none');
@@ -221,6 +233,7 @@ function readForm(form) {
     includeBreakfastLunch: el.includeBreakfastLunch.checked,
     diet: form.querySelector('input[name="diet"]:checked')?.value,
     allergens: [...form.querySelectorAll('input[name="allergens"]:checked')].map((i) => i.value),
+    favoriteCuisines: [...form.querySelectorAll('input[name="favoriteCuisines"]:checked')].map((i) => i.value),
     dislikes: el.dislikes.value,
     weeklyBudget: el.weeklyBudget.value,
     maxCookingTimeWeekday: cookTime === 'none' ? null : Number(cookTime),
@@ -312,6 +325,14 @@ function template({ firstVisit, persistent }) {
       </fieldset>
 
       <fieldset class="card">
+        <legend>Favoriete keukens</legend>
+        <p class="hint">Gerechten uit deze keukens krijgen voorrang. Niets aangevinkt = geen voorkeur.</p>
+        <div class="pills">
+          ${CUISINES.map((c) => pill('checkbox', 'favoriteCuisines', c.id, c.label, c.hint)).join('')}
+        </div>
+      </fieldset>
+
+      <fieldset class="card">
         <legend>Dit lust ik niet</legend>
         <label class="field-label" for="pf-dislikes">Ingrediënten die je wilt vermijden</label>
         <span class="hint" id="pf-dislikes-hint">Scheid met komma's, bijvoorbeeld: champignons, koriander, spruitjes</span>
@@ -359,8 +380,10 @@ function stepper({ name, label, limits, hint }) {
     </div>`;
 }
 
-function pill(type, name, value, label) {
-  return `<label class="pill"><input type="${type}" name="${name}" value="${value}" /><span>${label}</span></label>`;
+function pill(type, name, value, label, title = '') {
+  const tip = title ? ` title="${title}"` : '';
+  const extra = title ? `<small>${title}</small>` : '';
+  return `<label class="pill"${tip}><input type="${type}" name="${name}" value="${value}" /><span>${label}${extra}</span></label>`;
 }
 
 function slider({ id, label }) {

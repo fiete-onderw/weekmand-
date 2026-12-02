@@ -1,0 +1,62 @@
+{
+  "ah": {
+    "lastChanged": "2025-11-13",
+    "hash": "9acb3779cb68",
+    "productCount": 16173
+  },
+  "aldi": {
+    "lastChanged": null,
+    "hash": "d75171398898",
+    "productCount": 0
+  },
+  "dekamarkt": {
+    "lastChanged": "2025-11-24",
+    "hash": "1546a11592e2",
+    "productCount": 10728
+  },
+  "dirk": {
+    "lastChanged": "2025-12-08",
+    "hash": "14edd1c53047",
+    "productCount": 7438
+  },
+  "ekoplaza": {
+    "lastChanged": null,
+    "hash": "d75171398898",
+    "productCount": 0
+  },
+  "hoogvliet": {
+    "lastChanged": "2025-02-12",
+    "hash": "e7057096add9",
+    "productCount": 7410
+  },
+  "jumbo": {
+    "lastChanged": "2026-11-25",
+    "hash": "fca7059d43af",
+    "productCount": 16533
+  },
+  "lidl": {
+    "lastChanged": "2026-11-30",
+    "hash": "4c68e6fe5788",
+    "productCount": 23564
+  },
+  "plus": {
+    "lastChanged": "2024-07-17",
+    "hash": "b54fb24fc9c0",
+    "productCount": 16129
+  },
+  "poiesz": {
+    "lastChanged": "2026-11-30",
+    "hash": "d3f6ad388fd1",
+    "productCount": 1741
+  },
+  "spar": {
+    "lastChanged": "2026-11-30",
+    "hash": "a910788c17c1",
+    "productCount": 7553
+  },
+  "vomar": {
+    "lastChanged": "2026-05-28",
+    "hash": "159628a0ac77",
+    "productCount": 887
+  }
+}

@@ -4,6 +4,10 @@
 // alles hier automatisch testen (zie tests/profile.test.js), en kunnen de
 // planner (fase 2) en de lijstopbouw (fase 4) dezelfde lijsten gebruiken.
 
+import { CUISINES } from './data/constants.js';
+
+export { CUISINES };
+
 /** Diëten. `id` gebruiken we in de code en in recipes.json, `label` op het scherm. */
 export const DIETS = [
   { id: 'alles', label: 'Alles' },
@@ -59,6 +63,7 @@ export function createDefaultProfile() {
     dislikes: [],
     weeklyBudget: null, // bewust leeg: een verzonnen standaardbudget zou misleidend zijn
     maxCookingTimeWeekday: 30,
+    favoriteCuisines: [], // leeg = geen voorkeur
     priorities: { cheap: 2, healthy: 2, variety: 2 },
   };
 }
@@ -112,6 +117,7 @@ export function normalizeProfile(raw) {
 
   const dietIds = DIETS.map((d) => d.id);
   const allergenIds = ALLERGENS.map((a) => a.id);
+  const cuisineIds = CUISINES.map((c) => c.id);
   const priorities = raw.priorities && typeof raw.priorities === 'object' ? raw.priorities : {};
 
   const budget = parseEuroAmount(raw.weeklyBudget);
@@ -126,6 +132,7 @@ export function normalizeProfile(raw) {
     dislikes: parseDislikes(raw.dislikes),
     weeklyBudget: budget !== null && budget >= LIMITS.weeklyBudget.min && budget <= LIMITS.weeklyBudget.max ? budget : null,
     maxCookingTimeWeekday: COOKING_TIME_OPTIONS.includes(raw.maxCookingTimeWeekday) ? raw.maxCookingTimeWeekday : defaults.maxCookingTimeWeekday,
+    favoriteCuisines: Array.isArray(raw.favoriteCuisines) ? [...new Set(raw.favoriteCuisines.filter((c) => cuisineIds.includes(c)))] : [],
     priorities: {
       cheap: clampInt(priorities.cheap, LIMITS.priority, defaults.priorities.cheap),
       healthy: clampInt(priorities.healthy, LIMITS.priority, defaults.priorities.healthy),
