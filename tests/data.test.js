@@ -34,9 +34,10 @@ describe('ingredients.json', () => {
 });
 
 describe('recipes.json', () => {
-  it('bevat minstens 60 recepten met unieke ids', () => {
-    expect(recipes.length).toBeGreaterThanOrEqual(60);
+  it('bevat minstens 110 recepten met unieke ids en namen', () => {
+    expect(recipes.length).toBeGreaterThanOrEqual(110);
     expect(new Set(recipes.map((r) => r.id)).size).toBe(recipes.length);
+    expect(new Set(recipes.map((r) => r.name.toLowerCase())).size).toBe(recipes.length);
   });
 
   it.each(recipes.map((r) => [r.id, r]))('%s is geldig en consistent', (id, r) => {
@@ -67,11 +68,18 @@ describe('recipes.json', () => {
     expect(recipes.filter((r) => r.time <= 30).length).toBeGreaterThanOrEqual(36);
     // Genoeg snelle recepten, zodat de kooktijdkeuzes 15 en 20 min ook een volle week opleveren.
     const quick = (max, diet) => recipes.filter((r) => r.time <= max && r.diets.includes(diet)).length;
-    expect(quick(15, 'alles')).toBeGreaterThanOrEqual(8);
-    expect(quick(20, 'alles')).toBeGreaterThanOrEqual(22);
-    expect(quick(20, 'vegetarisch')).toBeGreaterThanOrEqual(10);
-    expect(quick(20, 'veganistisch')).toBeGreaterThanOrEqual(6);
-    expect(quick(20, 'pescotarisch')).toBeGreaterThanOrEqual(13);
+    expect(quick(15, 'alles')).toBeGreaterThanOrEqual(32);
+    expect(quick(20, 'alles')).toBeGreaterThanOrEqual(65);
+    expect(quick(15, 'vegetarisch')).toBeGreaterThanOrEqual(18);
+    expect(quick(20, 'vegetarisch')).toBeGreaterThanOrEqual(35);
+    expect(quick(15, 'veganistisch')).toBeGreaterThanOrEqual(9);
+    expect(quick(20, 'veganistisch')).toBeGreaterThanOrEqual(18);
+    expect(quick(15, 'pescotarisch')).toBeGreaterThanOrEqual(24);
+    expect(quick(20, 'pescotarisch')).toBeGreaterThanOrEqual(45);
+    // Ook bij snelle recepten genoeg afwisseling in keukens.
+    for (const c of CUISINES) {
+      expect(recipes.filter((r) => r.cuisine === c.id && r.time <= 20).length, `${c.id} ≤ 20 min`).toBeGreaterThanOrEqual(3);
+    }
   });
 });
 

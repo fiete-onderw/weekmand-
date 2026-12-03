@@ -27,6 +27,9 @@ export function createAppState(store) {
     setChecks: (menuId, keys) => set('vinkjes', { menuId, keys: [...keys] }),
     getPantry: () => new Set(get('voorraad', [])),
     setPantry: (ids) => set('voorraad', [...ids]),
+    /** Laatst gevonden winkels in de buurt (alleen namen en afstanden, géén locatie). */
+    getNearby: () => get('buurt', null),
+    setNearby: (result) => set('buurt', result),
     getOverrides: () => get('productkeuzes', {}),
     setOverrides: (overrides) => set('productkeuzes', overrides),
   };

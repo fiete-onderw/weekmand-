@@ -1,8 +1,12 @@
-// Supermarkten in de buurt via OpenStreetMap (Overpass API).
-// Alleen na toestemming voor je locatie. We sturen een afgeronde locatie (± 100 m) naar Overpass
-// en bewaren de locatie zelf niet.
+// Supermarkten in de buurt via OpenStreetMap.
+// Twee manieren:
+// 1. Je locatie (alleen na toestemming; we sturen een afgeronde locatie, ± 100 m).
+// 2. Je postcode of plaats (geen toestemming nodig), omgezet naar een plek via Nominatim.
+// Daarna vraagt de Overpass API welke supermarkten er binnen 3 km zijn.
+// De locatie zelf wordt nergens bewaard.
 
 const OVERPASS_URL = 'https://overpass-api.de/api/interpreter';
+const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 export const RADIUS_M = 3000;
 
 /** Naam/merk in OpenStreetMap → keten-id in de prijsdata. */
@@ -49,38 +53,76 @@ export function buildQuery({ lat, lon }, radius = RADIUS_M) {
   return `[out:json][timeout:20];(node["shop"="supermarket"](${around});way["shop"="supermarket"](${around}););out center tags;`;
 }
 
-/** Vraagt je locatie aan de browser (de browser toont zelf een toestemmingsvraag). */
+/** Fout met een soort, zodat het scherm passende uitleg kan tonen. */
+export class NearbyError extends Error {
+  constructor(kind, message) {
+    super(message);
+    this.kind = kind; // 'denied' | 'unavailable' | 'timeout' | 'unsupported' | 'network' | 'notfound'
+  }
+}
+
+/** Mag de app je locatie vragen? 'granted' | 'denied' | 'prompt' | 'unknown' (niet elke browser zegt het). */
+export async function locationPermission() {
+  try {
+    const status = await navigator.permissions?.query({ name: 'geolocation' });
+    return status?.state ?? 'unknown';
+  } catch {
+    return 'unknown';
+  }
+}
+
+/**
+ * Vraagt je locatie. Roep dit DIRECT aan in de klik-afhandeling (niet na een await),
+ * anders tonen sommige browsers geen toestemmingsvraag.
+ */
 export function getPosition() {
   return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) return reject(new Error('Je browser ondersteunt geen locatie.'));
+    if (!('geolocation' in navigator)) return reject(new NearbyError('unsupported', 'Deze browser kan geen locatie delen.'));
     navigator.geolocation.getCurrentPosition(
       (pos) => resolve({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-      (err) =>
-        reject(
-          new Error(
-            err.code === 1
-              ? 'Je hebt geen toestemming gegeven voor je locatie. Kies hieronder zelf je ketens.'
-              : 'Je locatie kon niet bepaald worden. Kies hieronder zelf je ketens.',
-          ),
-        ),
+      (err) => {
+        if (err.code === 1) reject(new NearbyError('denied', 'Weekmand mag je locatie niet gebruiken.'));
+        else if (err.code === 3) reject(new NearbyError('timeout', 'Het bepalen van je locatie duurde te lang. Probeer het nog eens of zoek op postcode.'));
+        else reject(new NearbyError('unavailable', 'Je locatie is niet te bepalen. Staat locatie aan op je telefoon? Je kunt ook op postcode zoeken.'));
+      },
       { enableHighAccuracy: false, timeout: 15000, maximumAge: 600000 },
     );
   });
 }
 
+/** Postcode of plaats → plek op de kaart (via Nominatim van OpenStreetMap). */
+export async function geocode(query, fetchFn = fetch) {
+  const q = String(query).trim();
+  if (q.length < 3) throw new NearbyError('notfound', 'Vul een postcode (bijv. 3511 AB) of plaatsnaam in.');
+  const url = `${NOMINATIM_URL}?format=jsonv2&countrycodes=nl&limit=1&q=${encodeURIComponent(q)}`;
+  let res;
+  try {
+    res = await fetchFn(url, { headers: { 'Accept-Language': 'nl' } });
+  } catch {
+    throw new NearbyError('network', 'Geen verbinding met OpenStreetMap. Controleer je internet.');
+  }
+  if (!res.ok) throw new NearbyError('network', 'OpenStreetMap is even niet bereikbaar. Probeer het zo nog eens.');
+  const [hit] = await res.json();
+  if (!hit) throw new NearbyError('notfound', `"${q}" niet gevonden. Probeer een postcode zoals 3511 AB.`);
+  return { lat: Number(hit.lat), lon: Number(hit.lon) };
+}
+
 /**
  * Supermarkten binnen 3 km, gegroepeerd per keten (dichtstbijzijnde filiaal per keten eerst).
- * @returns {Promise<Array<{chainId:string|null, name:string, distance:number, address:string, count:number}>>}
+ * Probeert het één keer opnieuw als de server druk is.
  */
-export async function findNearby(position, fetchFn = fetch) {
-  const res = await fetchFn(OVERPASS_URL, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-    body: 'data=' + encodeURIComponent(buildQuery(position)),
-  });
-  if (!res.ok) throw new Error('OpenStreetMap is even niet bereikbaar. Probeer het later of kies zelf je ketens.');
-  const json = await res.json();
-  return groupStores(json.elements ?? [], position);
+export async function findNearby(position, fetchFn = fetch, retryDelay = 1500) {
+  const body = 'data=' + encodeURIComponent(buildQuery(position));
+  for (let attempt = 0; attempt < 2; attempt++) {
+    try {
+      const res = await fetchFn(OVERPASS_URL, { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body });
+      if (res.ok) return groupStores((await res.json()).elements ?? [], position);
+    } catch {
+      // netwerkfout: hieronder nog een keer proberen
+    }
+    if (attempt === 0) await new Promise((r) => setTimeout(r, retryDelay));
+  }
+  throw new NearbyError('network', 'OpenStreetMap is even niet bereikbaar. Probeer het later nog eens, of kies hieronder zelf je ketens.');
 }
 
 export function groupStores(elements, position) {
@@ -102,4 +144,24 @@ export function groupStores(elements, position) {
     }
   }
   return [...groups.values()].sort((a, b) => a.distance - b.distance);
+}
+
+/** Uitleg om locatie weer toe te staan, per soort toestel. */
+export function permissionHelp(userAgent = navigator.userAgent) {
+  if (/iPhone|iPad|iPod/i.test(userAgent)) {
+    return [
+      'Open Instellingen › Privacy en beveiliging › Locatievoorzieningen en zet die aan.',
+      'Kies in dezelfde lijst je browser (bijv. "Safari-websites") en zet toegang op "Bij gebruik van app" of "Vraag".',
+      'In Safari: tik in de adresbalk op "aA" › Website-instellingen › Locatie › "Vraag".',
+      'Kom terug naar Weekmand en tik nog eens op "Gebruik mijn locatie".',
+    ];
+  }
+  if (/Android/i.test(userAgent)) {
+    return [
+      'Tik in Chrome op het icoon links van het webadres › Machtigingen › Locatie › Toestaan.',
+      'Staat locatie uit op je telefoon? Veeg het snelmenu omlaag en zet Locatie aan.',
+      'Kom terug naar Weekmand en tik nog eens op "Gebruik mijn locatie".',
+    ];
+  }
+  return ['Klik op het icoon links van het webadres en sta Locatie toe voor deze site.', 'Tik daarna nog eens op "Gebruik mijn locatie".'];
 }

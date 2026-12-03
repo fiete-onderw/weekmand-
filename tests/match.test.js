@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { parseSize, toIngredientUnits, normalizeName, nameMatches, findCandidates } from '../src/matching/match.js';
-import { chainForTags, groupStores, buildQuery } from '../src/stores/nearby.js';
+import { chainForTags, groupStores, buildQuery, geocode, findNearby, permissionHelp, NearbyError } from '../src/stores/nearby.js';
 import { decideLastChanged, fallbackPrices, displayName, chainHash } from '../scripts/prepare-lib.mjs';
 import { formatAmount, freshness } from '../src/format.js';
 import { normalizeProfile } from '../src/profile.js';
@@ -83,6 +83,39 @@ describe('winkels in de buurt', () => {
     );
     expect(groups.map((g) => g.chainId)).toEqual(['jumbo', 'lidl']);
     expect(groups[0]).toMatchObject({ name: 'Jumbo Dichtbij', count: 2 });
+  });
+
+  const json = (body, ok = true) => Promise.resolve({ ok, json: () => Promise.resolve(body) });
+
+  it('zet een postcode om naar een plek', async () => {
+    let asked = '';
+    const pos = await geocode('3511 AB', (url) => ((asked = url), json([{ lat: '52.09', lon: '5.12' }])));
+    expect(pos).toEqual({ lat: 52.09, lon: 5.12 });
+    expect(asked).toContain('countrycodes=nl');
+    expect(asked).toContain('3511%20AB');
+  });
+
+  it('geeft een duidelijke melding als een postcode niet bestaat of te kort is', async () => {
+    await expect(geocode('0000 XX', () => json([]))).rejects.toMatchObject({ kind: 'notfound' });
+    await expect(geocode('ab', () => json([]))).rejects.toBeInstanceOf(NearbyError);
+  });
+
+  it('probeert OpenStreetMap nog een keer als de server druk is', async () => {
+    let calls = 0;
+    const fetchFn = () => (++calls === 1 ? json({}, false) : json({ elements: [{ lat: 52, lon: 5, tags: { brand: 'Lidl' } }] }));
+    const stores = await findNearby({ lat: 52, lon: 5 }, fetchFn, 0);
+    expect(calls).toBe(2);
+    expect(stores[0].chainId).toBe('lidl');
+  });
+
+  it('meldt het netjes als OpenStreetMap twee keer niet reageert', async () => {
+    await expect(findNearby({ lat: 52, lon: 5 }, () => Promise.reject(new Error('offline')), 0)).rejects.toMatchObject({ kind: 'network' });
+  });
+
+  it('geeft uitleg per soort toestel', () => {
+    expect(permissionHelp('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)').join(' ')).toMatch(/Locatievoorzieningen/);
+    expect(permissionHelp('Mozilla/5.0 (Linux; Android 15) Chrome/130').join(' ')).toMatch(/Machtigingen/);
+    expect(permissionHelp('Mozilla/5.0 (Windows NT 10.0)').join(' ')).toMatch(/webadres/);
   });
 
   it('stuurt alleen een afgeronde locatie mee', () => {
