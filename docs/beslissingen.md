@@ -59,3 +59,10 @@ De gebruiker vroeg om alle fases door te bouwen; deze twee open vragen zijn besl
 - Het profiel toont live hoeveel recepten passen, per kooktijd en per niet-lusten-woord.
 
 **Ontwerp:** welkomstflow in 4 stappen, eigen lijn-iconen, lichte kopbalk, kaarten met zachte schaduw, recept in een paneel van onderen, afgevinkte producten naar "In je mandje", winkelfilter, statusregels voor prijsversheid. Bij "Nieuw menu" volgt het aantal avonden weer het profiel.
+
+## 2026-12-03: Winkels in de buurt robuuster + 114 recepten
+
+**Probleem (gemeld):** "in de buurt" vroeg geen toestemming. Waarschijnlijke oorzaken: toestemming eerder geweigerd of locatie uit op het toestel (browsers vragen dan niets meer), en de locatievraag werd pas ná een schermverversing gesteld.
+**Oplossing:** locatievraag direct bij de tik; vooraf controleren of locatie geblokkeerd is en dan stap-voor-stap uitleg (iPhone / Android / computer); **zoeken op postcode of plaats** (Nominatim van OpenStreetMap) als alternatief zonder toestemming; bij een drukke server één keer opnieuw proberen; laatst gevonden winkels worden onthouden (alleen namen en afstanden, géén locatie).
+
+**Recepten:** 47 snelle recepten erbij (nu 114; 36 van ≤ 15 min, 80 van ≤ 20 min, ook 10 vegan ≤ 15 min). Tijden van twijfelgevallen zijn getoetst aan online recepten (Allerhande, Plus, Conimex, Verstegen); gerechten die daar 25+ min bleken (shakshuka, rode linzensoep, pad thai) zijn vervangen of vereenvoudigd. Tekst is zelf geschreven. Simulatie: 160 weekmenu's (4 diëten × 15/20 min × 20) zonder lege dag, te lange kooktijd of herhaling.
