@@ -47,3 +47,15 @@ De gebruiker vroeg om alle fases door te bouwen; deze twee open vragen zijn besl
 - **Gezond** = gram groente per portie (Voedingscentrum adviseert 250 g per dag), min punten voor bewerkt vlees.
 - **Budget:** past de week niet, dan ruilt de planner gerechten voor goedkopere (vastgezette dagen blijven). Lukt het niet, dan zegt de app hoeveel je erboven zit.
 - **Service worker met de hand geschreven** (± 70 regels) in plaats van een plugin: kleiner en te begrijpen.
+
+## 2026-12-03: Geen lege dagen meer + nieuw ontwerp
+
+**Probleem (gemeld door gebruiker):** steeds "Geen passend recept gevonden".
+**Oorzaak:** (1) bij kooktijd 15 min was er geen enkel recept (snelste was 20 min); (2) "niet lusten" zocht stukjes tekst: "ui" sloot ook "kruiden" en "fruit" uit (33 van 40 recepten weg).
+**Oplossing:**
+- 27 snelle recepten erbij (nu 67; 13 van ≤ 15 min). Tests eisen genoeg snelle recepten per dieet.
+- Planner laat nooit een dag leeg: past er niets binnen de kooktijd, dan het snelste passende recept; zijn er te weinig verschillende, dan een herhaling (niet op een buurdag). De app zegt dat er eerlijk bij. Dieet, allergieën en niet lusten worden nooit opgerekt.
+- "Niet lusten" werkt met hele woorden, meervouden, samenstellingen en groepen ("vis", "vlees").
+- Het profiel toont live hoeveel recepten passen, per kooktijd en per niet-lusten-woord.
+
+**Ontwerp:** welkomstflow in 4 stappen, eigen lijn-iconen, lichte kopbalk, kaarten met zachte schaduw, recept in een paneel van onderen, afgevinkte producten naar "In je mandje", winkelfilter, statusregels voor prijsversheid. Bij "Nieuw menu" volgt het aantal avonden weer het profiel.

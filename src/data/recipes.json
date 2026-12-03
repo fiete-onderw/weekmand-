@@ -143,9 +143,9 @@
     "main": "ei",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "ei",
@@ -202,8 +202,8 @@
     "main": "vis",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "lactose",
@@ -264,9 +264,9 @@
     "main": "kaas",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "ei",
@@ -392,9 +392,9 @@
     "main": "groente",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "gluten",
@@ -536,10 +536,10 @@
     "main": "groente",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch",
+      "vegetarisch",
       "veganistisch",
-      "vegetarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "gluten"
@@ -598,8 +598,8 @@
     "main": "vis",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "gluten",
@@ -659,9 +659,9 @@
     "main": "kaas",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "lactose"
@@ -729,9 +729,9 @@
     "main": "kaas",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "gluten",
@@ -787,8 +787,8 @@
     "main": "schaaldieren",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "gluten",
@@ -916,9 +916,9 @@
     "main": "ei",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "ei"
@@ -970,10 +970,10 @@
     "main": "groente",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch",
+      "vegetarisch",
       "veganistisch",
-      "vegetarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "gluten"
@@ -1045,9 +1045,9 @@
     "main": "ei",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "ei",
@@ -1195,10 +1195,10 @@
     "main": "peulvruchten",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch",
+      "vegetarisch",
       "veganistisch",
-      "vegetarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [],
     "ingredients": [
@@ -1351,10 +1351,10 @@
     "main": "peulvruchten",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch",
+      "vegetarisch",
       "veganistisch",
-      "vegetarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [],
     "ingredients": [
@@ -1500,10 +1500,10 @@
     "main": "groente",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch",
+      "vegetarisch",
       "veganistisch",
-      "vegetarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [],
     "ingredients": [
@@ -1647,9 +1647,9 @@
     "main": "ei",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "ei",
@@ -1715,10 +1715,10 @@
     "main": "tofu",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch",
+      "vegetarisch",
       "veganistisch",
-      "vegetarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "gluten",
@@ -1916,8 +1916,8 @@
     "main": "vis",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "vis"
@@ -1985,10 +1985,10 @@
     "main": "tofu",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch",
+      "vegetarisch",
       "veganistisch",
-      "vegetarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "gluten",
@@ -2114,9 +2114,9 @@
     "main": "ei",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "ei",
@@ -2250,8 +2250,8 @@
     "main": "schaaldieren",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "gluten",
@@ -2325,9 +2325,9 @@
     "main": "tofu",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "ei",
@@ -2400,8 +2400,8 @@
     "main": "vis",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "gluten",
@@ -2520,10 +2520,10 @@
     "main": "peulvruchten",
     "diets": [
       "alles",
-      "halal",
-      "pescotarisch",
+      "vegetarisch",
       "veganistisch",
-      "vegetarisch"
+      "pescotarisch",
+      "halal"
     ],
     "allergens": [
       "gluten"
@@ -2666,9 +2666,9 @@
     "main": "kaas",
     "diets": [
       "alles",
-      "halal",
+      "vegetarisch",
       "pescotarisch",
-      "vegetarisch"
+      "halal"
     ],
     "allergens": [
       "gluten",
@@ -2717,6 +2717,1575 @@
       "Beleg de helft van de wraps met de bonenmix en kaas en dek af met een tweede wrap.",
       "Bak de quesadilla's in de olie 3 minuten per kant tot de kaas gesmolten is.",
       "Snijd in punten en serveer met tomaat in blokjes."
+    ]
+  },
+  {
+    "id": "omelet-champignons-kaas",
+    "name": "Omelet met champignons en kaas",
+    "cuisine": "hollands",
+    "time": 15,
+    "servings": 4,
+    "main": "ei",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "ei",
+      "gluten",
+      "lactose"
+    ],
+    "ingredients": [
+      {
+        "id": "ei",
+        "amount": 8
+      },
+      {
+        "id": "champignons",
+        "amount": 250
+      },
+      {
+        "id": "geraspte-kaas",
+        "amount": 80
+      },
+      {
+        "id": "boter",
+        "amount": 20
+      },
+      {
+        "id": "peterselie",
+        "amount": 10
+      },
+      {
+        "id": "volkorenbrood",
+        "amount": 240
+      },
+      {
+        "id": "zout",
+        "amount": 3
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Snijd de champignons in plakjes en bak ze 4 minuten in de helft van de boter. Zet ze apart.",
+      "Klop de eieren los met zout, peper en fijngehakte peterselie.",
+      "Bak de omelet in twee rondes in de rest van de boter. Strooi kaas en champignons op de helft en vouw dicht.",
+      "Serveer met volkorenbrood."
+    ]
+  },
+  {
+    "id": "pasta-pesto-cherrytomaten",
+    "name": "Penne met pesto en cherrytomaatjes",
+    "cuisine": "italiaans",
+    "time": 15,
+    "servings": 4,
+    "main": "kaas",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "lactose",
+      "noten"
+    ],
+    "ingredients": [
+      {
+        "id": "penne",
+        "amount": 320
+      },
+      {
+        "id": "pesto",
+        "amount": 120
+      },
+      {
+        "id": "cherrytomaten",
+        "amount": 250
+      },
+      {
+        "id": "parmezaan",
+        "amount": 40
+      },
+      {
+        "id": "zout",
+        "amount": 5
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Kook de penne volgens de verpakking in gezouten water.",
+      "Halveer de cherrytomaatjes.",
+      "Giet de pasta af en bewaar een scheutje kookwater. Meng met pesto, tomaatjes en kookwater tot een glanzende saus.",
+      "Serveer met geraspte parmezaan en peper."
+    ]
+  },
+  {
+    "id": "gnocchi-tomaat-mozzarella",
+    "name": "Gnocchi met tomatensaus en mozzarella",
+    "cuisine": "italiaans",
+    "time": 15,
+    "servings": 4,
+    "main": "kaas",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "ei",
+      "gluten",
+      "lactose"
+    ],
+    "ingredients": [
+      {
+        "id": "gnocchi",
+        "amount": 700
+      },
+      {
+        "id": "passata",
+        "amount": 300
+      },
+      {
+        "id": "knoflook",
+        "amount": 2
+      },
+      {
+        "id": "olijfolie",
+        "amount": 20
+      },
+      {
+        "id": "mozzarella",
+        "amount": 125
+      },
+      {
+        "id": "oregano",
+        "amount": 2
+      },
+      {
+        "id": "zout",
+        "amount": 3
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Verhit de olie en fruit de fijngesneden knoflook 1 minuut. Voeg passata, oregano, zout en peper toe en laat 5 minuten pruttelen.",
+      "Kook de gnocchi in kokend water tot ze bovendrijven, ongeveer 2 minuten.",
+      "Schep de gnocchi door de saus en verkruimel de mozzarella erover.",
+      "Laat 2 minuten staan tot de kaas zacht wordt en serveer."
+    ]
+  },
+  {
+    "id": "aglio-e-olio-rucola",
+    "name": "Spaghetti aglio e olio met rucola",
+    "cuisine": "italiaans",
+    "time": 15,
+    "servings": 4,
+    "main": "groente",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "veganistisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten"
+    ],
+    "ingredients": [
+      {
+        "id": "spaghetti",
+        "amount": 320
+      },
+      {
+        "id": "knoflook",
+        "amount": 4
+      },
+      {
+        "id": "olijfolie",
+        "amount": 60
+      },
+      {
+        "id": "sambal",
+        "amount": 5
+      },
+      {
+        "id": "rucola",
+        "amount": 100
+      },
+      {
+        "id": "citroen",
+        "amount": 1
+      },
+      {
+        "id": "zout",
+        "amount": 5
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Kook de spaghetti in gezouten water volgens de verpakking.",
+      "Snijd de knoflook in dunne plakjes en verwarm ze zacht in de olie met een beetje sambal. Laat niet bruin worden.",
+      "Schep de afgegoten spaghetti met een scheut kookwater door de knoflookolie.",
+      "Hussel de rucola en een kneepje citroensap er net voor het serveren door."
+    ]
+  },
+  {
+    "id": "tortellini-spinazie-room",
+    "name": "Tortellini met spinazie-roomsaus",
+    "cuisine": "italiaans",
+    "time": 15,
+    "servings": 4,
+    "main": "kaas",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "ei",
+      "gluten",
+      "lactose"
+    ],
+    "ingredients": [
+      {
+        "id": "tortellini",
+        "amount": 500
+      },
+      {
+        "id": "spinazie",
+        "amount": 300
+      },
+      {
+        "id": "kookroom",
+        "amount": 200
+      },
+      {
+        "id": "knoflook",
+        "amount": 1
+      },
+      {
+        "id": "parmezaan",
+        "amount": 40
+      },
+      {
+        "id": "nootmuskaat",
+        "amount": 1
+      },
+      {
+        "id": "zout",
+        "amount": 3
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Kook de tortellini volgens de verpakking, meestal 3 tot 4 minuten.",
+      "Verwarm kookroom met geperste knoflook, nootmuskaat, zout en peper en laat de spinazie erin slinken.",
+      "Giet de tortellini af en schep ze door de saus.",
+      "Strooi de parmezaan erover."
+    ]
+  },
+  {
+    "id": "pasta-zalm-spinazie",
+    "name": "Penne met gerookte zalm en spinazie",
+    "cuisine": "italiaans",
+    "time": 20,
+    "servings": 4,
+    "main": "vis",
+    "diets": [
+      "alles",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "lactose",
+      "vis"
+    ],
+    "ingredients": [
+      {
+        "id": "penne",
+        "amount": 320
+      },
+      {
+        "id": "gerookte-zalm",
+        "amount": 200
+      },
+      {
+        "id": "spinazie",
+        "amount": 300
+      },
+      {
+        "id": "kookroom",
+        "amount": 200
+      },
+      {
+        "id": "citroen",
+        "amount": 1
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Kook de penne in gezouten water.",
+      "Verwarm de kookroom zacht in een pan en laat de spinazie erin slinken, ongeveer 3 minuten.",
+      "Meng de afgegoten pasta door de saus en scheur de zalm in stukjes erdoor.",
+      "Breng op smaak met citroensap en peper."
+    ]
+  },
+  {
+    "id": "couscous-feta-komkommer",
+    "name": "Couscoussalade met feta en komkommer",
+    "cuisine": "midden-oosters",
+    "time": 15,
+    "servings": 4,
+    "main": "kaas",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "lactose"
+    ],
+    "ingredients": [
+      {
+        "id": "couscous",
+        "amount": 250
+      },
+      {
+        "id": "komkommer",
+        "amount": 1
+      },
+      {
+        "id": "cherrytomaten",
+        "amount": 250
+      },
+      {
+        "id": "feta",
+        "amount": 150
+      },
+      {
+        "id": "citroen",
+        "amount": 1
+      },
+      {
+        "id": "olijfolie",
+        "amount": 30
+      },
+      {
+        "id": "peterselie",
+        "amount": 15
+      },
+      {
+        "id": "groentebouillon",
+        "amount": 1
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Los het bouillonblokje op in 300 ml kokend water en giet over de couscous. Laat 5 minuten afgedekt staan.",
+      "Snijd komkommer en tomaatjes in blokjes en hak de peterselie.",
+      "Schep de couscous los met een vork en meng met olie, citroensap en de groenten.",
+      "Verkruimel de feta erover en breng op smaak met peper."
+    ]
+  },
+  {
+    "id": "falafel-pita-hummus",
+    "name": "Falafel in pita met hummus en groenten",
+    "cuisine": "midden-oosters",
+    "time": 20,
+    "servings": 4,
+    "main": "peulvruchten",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "veganistisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten"
+    ],
+    "ingredients": [
+      {
+        "id": "falafel",
+        "amount": 250
+      },
+      {
+        "id": "pitabroodje",
+        "amount": 4
+      },
+      {
+        "id": "hummus",
+        "amount": 150
+      },
+      {
+        "id": "komkommer",
+        "amount": 1
+      },
+      {
+        "id": "tomaat",
+        "amount": 2
+      },
+      {
+        "id": "rode-ui",
+        "amount": 1
+      },
+      {
+        "id": "citroen",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Bak of verwarm de falafel volgens de verpakking, meestal 12 minuten in de oven of de pan.",
+      "Snijd komkommer, tomaat en rode ui klein en meng met een scheutje citroensap.",
+      "Warm de pitabroodjes kort op en snijd ze open.",
+      "Besmeer met hummus, vul met falafel en groenten."
+    ]
+  },
+  {
+    "id": "kipshoarma-wrap",
+    "name": "Wraps met kipshoarma en yoghurtsaus",
+    "cuisine": "midden-oosters",
+    "time": 15,
+    "servings": 4,
+    "main": "kip",
+    "diets": [
+      "alles",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "lactose",
+      "soja"
+    ],
+    "ingredients": [
+      {
+        "id": "kipshoarma",
+        "amount": 400
+      },
+      {
+        "id": "wraps",
+        "amount": 8
+      },
+      {
+        "id": "komkommer",
+        "amount": 1
+      },
+      {
+        "id": "tomaat",
+        "amount": 2
+      },
+      {
+        "id": "rode-ui",
+        "amount": 1
+      },
+      {
+        "id": "yoghurt",
+        "amount": 150
+      },
+      {
+        "id": "knoflook",
+        "amount": 1
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 15
+      },
+      {
+        "id": "zout",
+        "amount": 2
+      }
+    ],
+    "steps": [
+      "Bak de kipshoarma in de olie in 7 minuten warm en gaar.",
+      "Roer yoghurt met geperste knoflook en zout tot een snelle saus.",
+      "Snijd komkommer, tomaat en rode ui in stukjes.",
+      "Verwarm de wraps kort en vul met kip, groenten en saus."
+    ]
+  },
+  {
+    "id": "tonijn-pita-yoghurt",
+    "name": "Pita met tonijnsalade en komkommer",
+    "cuisine": "mediterraan",
+    "time": 10,
+    "servings": 4,
+    "main": "vis",
+    "diets": [
+      "alles",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "lactose",
+      "vis"
+    ],
+    "ingredients": [
+      {
+        "id": "tonijn",
+        "amount": 290
+      },
+      {
+        "id": "mais",
+        "amount": 100
+      },
+      {
+        "id": "yoghurt",
+        "amount": 100
+      },
+      {
+        "id": "komkommer",
+        "amount": 1
+      },
+      {
+        "id": "citroen",
+        "amount": 1
+      },
+      {
+        "id": "pitabroodje",
+        "amount": 4
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Laat de tonijn goed uitlekken en meng met uitgelekte mais, yoghurt, citroensap en peper.",
+      "Snijd de komkommer in plakjes.",
+      "Warm de pitabroodjes op en snijd ze open.",
+      "Vul met de tonijnsalade en de komkommer."
+    ]
+  },
+  {
+    "id": "griekse-kikkererwten-salade",
+    "name": "Griekse salade met kikkererwten en feta",
+    "cuisine": "mediterraan",
+    "time": 15,
+    "servings": 4,
+    "main": "peulvruchten",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "lactose"
+    ],
+    "ingredients": [
+      {
+        "id": "kikkererwten",
+        "amount": 400
+      },
+      {
+        "id": "komkommer",
+        "amount": 1
+      },
+      {
+        "id": "tomaat",
+        "amount": 3
+      },
+      {
+        "id": "rode-ui",
+        "amount": 1
+      },
+      {
+        "id": "feta",
+        "amount": 150
+      },
+      {
+        "id": "olijfolie",
+        "amount": 30
+      },
+      {
+        "id": "citroen",
+        "amount": 1
+      },
+      {
+        "id": "oregano",
+        "amount": 2
+      },
+      {
+        "id": "pitabroodje",
+        "amount": 4
+      }
+    ],
+    "steps": [
+      "Spoel de kikkererwten af en laat ze uitlekken.",
+      "Snijd komkommer, tomaat en rode ui in stukjes.",
+      "Meng alles met olie, citroensap en oregano en verkruimel de feta erover.",
+      "Warm de pitabroodjes en serveer erbij."
+    ]
+  },
+  {
+    "id": "kabeljauw-tomaat-couscous",
+    "name": "Kabeljauw met knoflooktomaatjes en couscous",
+    "cuisine": "mediterraan",
+    "time": 20,
+    "servings": 4,
+    "main": "vis",
+    "diets": [
+      "alles",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "vis"
+    ],
+    "ingredients": [
+      {
+        "id": "kabeljauw",
+        "amount": 500
+      },
+      {
+        "id": "cherrytomaten",
+        "amount": 250
+      },
+      {
+        "id": "knoflook",
+        "amount": 2
+      },
+      {
+        "id": "olijfolie",
+        "amount": 30
+      },
+      {
+        "id": "citroen",
+        "amount": 1
+      },
+      {
+        "id": "couscous",
+        "amount": 250
+      },
+      {
+        "id": "groentebouillon",
+        "amount": 1
+      },
+      {
+        "id": "peterselie",
+        "amount": 10
+      },
+      {
+        "id": "zout",
+        "amount": 3
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Los het bouillonblokje op in 300 ml kokend water, giet over de couscous en laat afgedekt staan.",
+      "Dep de vis droog, kruid met zout en peper en bak 3 tot 4 minuten per kant in de helft van de olie.",
+      "Haal de vis uit de pan en bak de tomaatjes met de knoflook 4 minuten in de rest van de olie.",
+      "Serveer de vis op de couscous met de tomaten, peterselie en citroen."
+    ]
+  },
+  {
+    "id": "noedels-tofu-wokgroente",
+    "name": "Roerbakmie van rijstnoedels met tofu",
+    "cuisine": "chinees",
+    "time": 15,
+    "servings": 4,
+    "main": "tofu",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "veganistisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "soja"
+    ],
+    "ingredients": [
+      {
+        "id": "rijstnoedels",
+        "amount": 200
+      },
+      {
+        "id": "tofu",
+        "amount": 400
+      },
+      {
+        "id": "wokgroente",
+        "amount": 400
+      },
+      {
+        "id": "sojasaus",
+        "amount": 50
+      },
+      {
+        "id": "gember",
+        "amount": 10
+      },
+      {
+        "id": "knoflook",
+        "amount": 2
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 30
+      }
+    ],
+    "steps": [
+      "Week de rijstnoedels volgens de verpakking in heet water en giet af.",
+      "Snijd de tofu in blokjes en bak ze goudbruin in de helft van de olie, ongeveer 6 minuten. Haal uit de pan.",
+      "Roerbak wokgroente met gember en knoflook 4 minuten in de rest van de olie.",
+      "Voeg noedels, tofu en sojasaus toe en roer 1 minuut door."
+    ]
+  },
+  {
+    "id": "kip-wokgroente-rijst",
+    "name": "Kip uit de wok met groente en rijst",
+    "cuisine": "chinees",
+    "time": 20,
+    "servings": 4,
+    "main": "kip",
+    "diets": [
+      "alles",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "soja"
+    ],
+    "ingredients": [
+      {
+        "id": "kipfilet",
+        "amount": 450
+      },
+      {
+        "id": "wokgroente",
+        "amount": 400
+      },
+      {
+        "id": "voorgekookte-rijst",
+        "amount": 500
+      },
+      {
+        "id": "sojasaus",
+        "amount": 50
+      },
+      {
+        "id": "gember",
+        "amount": 10
+      },
+      {
+        "id": "knoflook",
+        "amount": 2
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 30
+      }
+    ],
+    "steps": [
+      "Snijd de kip in reepjes en bak ze in de olie in 6 minuten gaar. Haal uit de pan.",
+      "Roerbak de wokgroente met gember en knoflook 5 minuten.",
+      "Voeg de kip, sojasaus en de rijst toe en verwarm alles 3 minuten onder regelmatig omscheppen.",
+      "Serveer direct."
+    ]
+  },
+  {
+    "id": "udon-wokgroente-ei",
+    "name": "Udon met wokgroente en gebakken ei",
+    "cuisine": "japans",
+    "time": 15,
+    "servings": 4,
+    "main": "ei",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "ei",
+      "gluten",
+      "soja"
+    ],
+    "ingredients": [
+      {
+        "id": "udon",
+        "amount": 400
+      },
+      {
+        "id": "wokgroente",
+        "amount": 400
+      },
+      {
+        "id": "ei",
+        "amount": 4
+      },
+      {
+        "id": "sojasaus",
+        "amount": 40
+      },
+      {
+        "id": "gember",
+        "amount": 10
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 30
+      }
+    ],
+    "steps": [
+      "Spoel de udon of verwarm hem volgens de verpakking en laat uitlekken.",
+      "Roerbak wokgroente met geraspte gember 4 minuten in de helft van de olie.",
+      "Voeg udon en sojasaus toe en roer 2 minuten tot alles heet is.",
+      "Bak intussen de eieren in de rest van de olie en leg ze op de noedels."
+    ]
+  },
+  {
+    "id": "zalm-rijstkom",
+    "name": "Rijstkom met gerookte zalm en avocado",
+    "cuisine": "japans",
+    "time": 15,
+    "servings": 4,
+    "main": "vis",
+    "diets": [
+      "alles",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "soja",
+      "vis"
+    ],
+    "ingredients": [
+      {
+        "id": "voorgekookte-rijst",
+        "amount": 500
+      },
+      {
+        "id": "gerookte-zalm",
+        "amount": 200
+      },
+      {
+        "id": "avocado",
+        "amount": 2
+      },
+      {
+        "id": "komkommer",
+        "amount": 1
+      },
+      {
+        "id": "sojasaus",
+        "amount": 30
+      },
+      {
+        "id": "limoen",
+        "amount": 1
+      },
+      {
+        "id": "bosui",
+        "amount": 2
+      }
+    ],
+    "steps": [
+      "Verwarm de rijst volgens de verpakking.",
+      "Snijd avocado en komkommer in plakjes en de bosui in ringetjes.",
+      "Verdeel de rijst over vier kommen en leg de zalm, avocado en komkommer erop.",
+      "Besprenkel met sojasaus en limoensap en strooi de bosui erover."
+    ]
+  },
+  {
+    "id": "thaise-curry-tofu-wokgroente",
+    "name": "Snelle Thaise curry met tofu",
+    "cuisine": "thais",
+    "time": 20,
+    "servings": 4,
+    "main": "tofu",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "veganistisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "soja"
+    ],
+    "ingredients": [
+      {
+        "id": "tofu",
+        "amount": 400
+      },
+      {
+        "id": "wokgroente",
+        "amount": 400
+      },
+      {
+        "id": "kokosmelk",
+        "amount": 400
+      },
+      {
+        "id": "currypasta-rood",
+        "amount": 40
+      },
+      {
+        "id": "voorgekookte-rijst",
+        "amount": 500
+      },
+      {
+        "id": "sojasaus",
+        "amount": 20
+      },
+      {
+        "id": "limoen",
+        "amount": 1
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 20
+      }
+    ],
+    "steps": [
+      "Bak de tofublokjes in de olie 5 minuten goudbruin en haal uit de pan.",
+      "Bak de currypasta 1 minuut en voeg kokosmelk en wokgroente toe. Laat 6 minuten zacht koken.",
+      "Voeg de tofu toe en breng op smaak met sojasaus en limoensap.",
+      "Verwarm de rijst volgens de verpakking en serveer erbij."
+    ]
+  },
+  {
+    "id": "thaise-pindanoedels",
+    "name": "Pindanoedels met groente",
+    "cuisine": "thais",
+    "time": 15,
+    "servings": 4,
+    "main": "groente",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "veganistisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "pinda",
+      "soja"
+    ],
+    "ingredients": [
+      {
+        "id": "rijstnoedels",
+        "amount": 200
+      },
+      {
+        "id": "wokgroente",
+        "amount": 400
+      },
+      {
+        "id": "pindakaas",
+        "amount": 80
+      },
+      {
+        "id": "sojasaus",
+        "amount": 40
+      },
+      {
+        "id": "limoen",
+        "amount": 1
+      },
+      {
+        "id": "sambal",
+        "amount": 5
+      },
+      {
+        "id": "knoflook",
+        "amount": 1
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 20
+      }
+    ],
+    "steps": [
+      "Week de noedels volgens de verpakking en giet af.",
+      "Roerbak de wokgroente met knoflook 4 minuten in de olie.",
+      "Roer pindakaas, sojasaus, limoensap, sambal en een scheutje heet water tot een gladde saus.",
+      "Schep noedels en saus door de groente en verwarm 1 minuut."
+    ]
+  },
+  {
+    "id": "mexicaanse-rijst-bonen",
+    "name": "Mexicaanse rijstpan met zwarte bonen",
+    "cuisine": "mexicaans",
+    "time": 20,
+    "servings": 4,
+    "main": "peulvruchten",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "veganistisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [],
+    "ingredients": [
+      {
+        "id": "voorgekookte-rijst",
+        "amount": 500
+      },
+      {
+        "id": "zwarte-bonen",
+        "amount": 400
+      },
+      {
+        "id": "mais",
+        "amount": 150
+      },
+      {
+        "id": "paprika",
+        "amount": 2
+      },
+      {
+        "id": "tomatenblokjes",
+        "amount": 400
+      },
+      {
+        "id": "komijn",
+        "amount": 3
+      },
+      {
+        "id": "avocado",
+        "amount": 1
+      },
+      {
+        "id": "limoen",
+        "amount": 1
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 20
+      },
+      {
+        "id": "zout",
+        "amount": 3
+      }
+    ],
+    "steps": [
+      "Snijd de paprika klein en bak in de olie 4 minuten met de komijn.",
+      "Voeg tomatenblokjes, uitgelekte bonen en mais toe en laat 6 minuten pruttelen.",
+      "Roer de rijst erdoor en verwarm 3 minuten.",
+      "Breng op smaak met zout en limoensap en serveer met plakjes avocado."
+    ]
+  },
+  {
+    "id": "kip-taco-wraps",
+    "name": "Kipwraps met mais en avocado",
+    "cuisine": "mexicaans",
+    "time": 20,
+    "servings": 4,
+    "main": "kip",
+    "diets": [
+      "alles",
+      "halal"
+    ],
+    "allergens": [
+      "gluten"
+    ],
+    "ingredients": [
+      {
+        "id": "kipfilet",
+        "amount": 450
+      },
+      {
+        "id": "wraps",
+        "amount": 8
+      },
+      {
+        "id": "paprikapoeder",
+        "amount": 4
+      },
+      {
+        "id": "komijn",
+        "amount": 2
+      },
+      {
+        "id": "mais",
+        "amount": 150
+      },
+      {
+        "id": "avocado",
+        "amount": 2
+      },
+      {
+        "id": "tomaat",
+        "amount": 2
+      },
+      {
+        "id": "limoen",
+        "amount": 1
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 20
+      },
+      {
+        "id": "zout",
+        "amount": 3
+      }
+    ],
+    "steps": [
+      "Snijd de kip in reepjes en meng met paprikapoeder, komijn en zout.",
+      "Bak de kip in de olie in 7 minuten gaar en voeg de mais toe.",
+      "Prak de avocado met limoensap en snijd de tomaten in blokjes.",
+      "Verwarm de wraps kort en vul met kip, avocado en tomaat."
+    ]
+  },
+  {
+    "id": "rode-linzen-dal-spinazie",
+    "name": "Snelle rode linzendal met spinazie",
+    "cuisine": "indiaas",
+    "time": 20,
+    "servings": 4,
+    "main": "peulvruchten",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "veganistisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [],
+    "ingredients": [
+      {
+        "id": "rode-linzen",
+        "amount": 250
+      },
+      {
+        "id": "spinazie",
+        "amount": 300
+      },
+      {
+        "id": "ui",
+        "amount": 1
+      },
+      {
+        "id": "knoflook",
+        "amount": 2
+      },
+      {
+        "id": "gember",
+        "amount": 10
+      },
+      {
+        "id": "garam-masala",
+        "amount": 5
+      },
+      {
+        "id": "kurkuma",
+        "amount": 2
+      },
+      {
+        "id": "tomatenpuree",
+        "amount": 30
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 15
+      },
+      {
+        "id": "zout",
+        "amount": 3
+      }
+    ],
+    "steps": [
+      "Snipper ui, knoflook en gember en fruit ze 3 minuten in de olie met de kruiden en tomatenpuree.",
+      "Voeg de gespoelde linzen en 700 ml water toe en kook 12 minuten tot ze zacht zijn.",
+      "Roer de spinazie erdoor tot hij is ontdooid en heet.",
+      "Breng op smaak met zout en serveer met extra water als de dal te dik is."
+    ]
+  },
+  {
+    "id": "kip-masala-naan",
+    "name": "Kip masala met naanbrood",
+    "cuisine": "indiaas",
+    "time": 20,
+    "servings": 4,
+    "main": "kip",
+    "diets": [
+      "alles",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "lactose"
+    ],
+    "ingredients": [
+      {
+        "id": "kipdijfilet",
+        "amount": 500
+      },
+      {
+        "id": "naan",
+        "amount": 4
+      },
+      {
+        "id": "kookroom",
+        "amount": 200
+      },
+      {
+        "id": "garam-masala",
+        "amount": 8
+      },
+      {
+        "id": "tomatenpuree",
+        "amount": 40
+      },
+      {
+        "id": "ui",
+        "amount": 1
+      },
+      {
+        "id": "knoflook",
+        "amount": 2
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 20
+      },
+      {
+        "id": "zout",
+        "amount": 3
+      }
+    ],
+    "steps": [
+      "Snijd de kip in blokjes en bak ze 6 minuten in de olie.",
+      "Voeg de gesnipperde ui, knoflook en garam masala toe en bak 2 minuten. Roer de tomatenpuree erdoor.",
+      "Giet de kookroom erbij met een scheut water en laat 6 minuten zachtjes koken.",
+      "Verwarm de naan in een droge pan of oven en serveer erbij."
+    ]
+  },
+  {
+    "id": "bami-goreng-ei",
+    "name": "Bami goreng met ei en wokgroente",
+    "cuisine": "indisch",
+    "time": 20,
+    "servings": 4,
+    "main": "ei",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "ei",
+      "gluten",
+      "soja"
+    ],
+    "ingredients": [
+      {
+        "id": "mie-noedels",
+        "amount": 300
+      },
+      {
+        "id": "wokgroente",
+        "amount": 400
+      },
+      {
+        "id": "ei",
+        "amount": 4
+      },
+      {
+        "id": "ketjap-manis",
+        "amount": 40
+      },
+      {
+        "id": "sambal",
+        "amount": 10
+      },
+      {
+        "id": "knoflook",
+        "amount": 2
+      },
+      {
+        "id": "bosui",
+        "amount": 3
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 30
+      }
+    ],
+    "steps": [
+      "Kook de noedels volgens de verpakking en giet af.",
+      "Bak de ui-ringen en knoflook kort in de olie en roerbak daarna de wokgroente 4 minuten.",
+      "Schuif alles opzij, bak de eieren als roerei en meng alles met de noedels, ketjap en sambal.",
+      "Garneer met de bosui."
+    ]
+  },
+  {
+    "id": "roerei-gerookte-zalm",
+    "name": "Roerei met gerookte zalm op brood",
+    "cuisine": "hollands",
+    "time": 10,
+    "servings": 4,
+    "main": "ei",
+    "diets": [
+      "alles",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "ei",
+      "gluten",
+      "lactose",
+      "vis"
+    ],
+    "ingredients": [
+      {
+        "id": "ei",
+        "amount": 8
+      },
+      {
+        "id": "gerookte-zalm",
+        "amount": 150
+      },
+      {
+        "id": "boter",
+        "amount": 20
+      },
+      {
+        "id": "volkorenbrood",
+        "amount": 320
+      },
+      {
+        "id": "peterselie",
+        "amount": 10
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Klop de eieren los met peper.",
+      "Smelt de boter en roer de eieren op laag vuur 3 minuten tot ze net stollen.",
+      "Rooster het brood.",
+      "Leg het roerei op het brood met de zalm en peterselie."
+    ]
+  },
+  {
+    "id": "tomatensoep-kaastosti",
+    "name": "Tomatensoep met kaastosti",
+    "cuisine": "hollands",
+    "time": 20,
+    "servings": 4,
+    "main": "kaas",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten",
+      "lactose"
+    ],
+    "ingredients": [
+      {
+        "id": "passata",
+        "amount": 500
+      },
+      {
+        "id": "groentebouillon",
+        "amount": 2
+      },
+      {
+        "id": "ui",
+        "amount": 1
+      },
+      {
+        "id": "kookroom",
+        "amount": 100
+      },
+      {
+        "id": "volkorenbrood",
+        "amount": 320
+      },
+      {
+        "id": "kaas-plakken",
+        "amount": 160
+      },
+      {
+        "id": "boter",
+        "amount": 20
+      },
+      {
+        "id": "zout",
+        "amount": 2
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Fruit de gesnipperde ui 3 minuten in een pan. Voeg passata, bouillonblokjes en 400 ml water toe en kook 8 minuten.",
+      "Pureer de soep glad en roer de kookroom erdoor.",
+      "Beleg het brood met kaas en bak de tosti in boter aan beide kanten goudbruin.",
+      "Serveer de tosti bij de soep."
+    ]
+  },
+  {
+    "id": "kip-champignon-room-rijst",
+    "name": "Kip in champignonroomsaus met rijst",
+    "cuisine": "hollands",
+    "time": 20,
+    "servings": 4,
+    "main": "kip",
+    "diets": [
+      "alles",
+      "halal"
+    ],
+    "allergens": [
+      "lactose"
+    ],
+    "ingredients": [
+      {
+        "id": "kipfilet",
+        "amount": 450
+      },
+      {
+        "id": "champignons",
+        "amount": 250
+      },
+      {
+        "id": "kookroom",
+        "amount": 200
+      },
+      {
+        "id": "voorgekookte-rijst",
+        "amount": 500
+      },
+      {
+        "id": "ui",
+        "amount": 1
+      },
+      {
+        "id": "boter",
+        "amount": 20
+      },
+      {
+        "id": "peterselie",
+        "amount": 10
+      },
+      {
+        "id": "zout",
+        "amount": 3
+      },
+      {
+        "id": "peper",
+        "amount": 1
+      }
+    ],
+    "steps": [
+      "Snijd de kip in blokjes en bak in de boter 6 minuten.",
+      "Voeg de gesnipperde ui en champignons toe en bak 4 minuten.",
+      "Giet de kookroom erbij, kruid met zout en peper en laat 4 minuten zachtjes koken.",
+      "Verwarm de rijst volgens de verpakking en serveer met de peterselie."
+    ]
+  },
+  {
+    "id": "kerrie-kikkererwten-wrap",
+    "name": "Surinaamse kerrie-kikkererwten in wrap",
+    "cuisine": "surinaams",
+    "time": 20,
+    "servings": 4,
+    "main": "peulvruchten",
+    "diets": [
+      "alles",
+      "vegetarisch",
+      "veganistisch",
+      "pescotarisch",
+      "halal"
+    ],
+    "allergens": [
+      "gluten"
+    ],
+    "ingredients": [
+      {
+        "id": "kikkererwten",
+        "amount": 400
+      },
+      {
+        "id": "wraps",
+        "amount": 8
+      },
+      {
+        "id": "sperziebonen",
+        "amount": 200
+      },
+      {
+        "id": "aardappel",
+        "amount": 250
+      },
+      {
+        "id": "ui",
+        "amount": 1
+      },
+      {
+        "id": "knoflook",
+        "amount": 2
+      },
+      {
+        "id": "kerriepoeder",
+        "amount": 10
+      },
+      {
+        "id": "zonnebloemolie",
+        "amount": 20
+      },
+      {
+        "id": "zout",
+        "amount": 3
+      }
+    ],
+    "steps": [
+      "Snijd de aardappel in kleine blokjes en kook 8 minuten met de gehalveerde sperziebonen in water. Giet af.",
+      "Fruit de ui, knoflook en kerriepoeder 2 minuten in de olie.",
+      "Voeg de kikkererwten, aardappel en bonen toe met een scheut water en bak 5 minuten. Prak een deel grof.",
+      "Verwarm de wraps en vul ze met de kerriemix."
     ]
   }
 ]

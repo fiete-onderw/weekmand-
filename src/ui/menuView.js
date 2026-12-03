@@ -1,23 +1,44 @@
-// Weekmenu: maken, per dag vervangen / vastzetten / overslaan, en uitleg waarom.
-import { h, toast, loading, budgetBar } from './dom.js';
+// Weekmenu: overzicht per dag, recept in een paneel, wisselen / vastzetten / overslaan.
+import { h, setContent, toast, skeleton, budgetBar, openSheet, pageHead, banner } from './dom.js';
+import { icon, MAIN_EMOJI } from './icons.js';
 import { loadPlanningData } from '../state.js';
-import { planWeek, replaceDay, explainMenu, rankCandidates, eligibleCounts, DAY_NAMES } from '../planner/planner.js';
+import { planWeek, replaceDay, explainMenu, pickForDay, DAY_NAMES } from '../planner/planner.js';
 import { missingFields } from '../profile.js';
 import { CUISINES } from '../data/constants.js';
 import { euro, formatAmount } from '../format.js';
 
 const cuisineLabel = Object.fromEntries(CUISINES.map((c) => [c.id, c.label]));
-const EXCLUDED_TEXT = { dieet: 'je dieet', allergie: 'je allergieën', 'lust je niet': 'iets wat je niet lust', kooktijd: 'je maximale kooktijd' };
+const EXCLUDED_TEXT = { dieet: 'je dieet', allergie: 'je allergieën', 'lust je niet': 'iets wat je niet lust', kooktijd: 'je kooktijd' };
 
 export function renderMenuView(container, { store }) {
-  const section = h('section', { class: 'view' }, h('h2', { class: 'view-title' }, 'Weekmenu'), loading());
-  container.append(section);
+  const view = h('section', { class: 'view' }, pageHead('Deze week'), ...skeleton(130, 96, 96, 96, 96));
+  container.append(view);
   let data = null;
 
   loadPlanningData(store).then((d) => {
     data = d;
-    if (section.isConnected) render();
+    if (!view.isConnected) return;
+    // Nog geen menu, maar wel een compleet profiel? Dan meteen een menu maken.
+    if (!data.state.getMenu() && data.profileExists && !missingFields(data.profile).length) return newMenu(false);
+    repairMenu();
+    render();
   });
+
+  const getMenu = () => data.state.getMenu();
+
+  /** Oudere menu's konden lege dagen hebben (of recepten die niet meer bestaan): die vullen we nu aan. */
+  function repairMenu() {
+    const menu = getMenu();
+    if (!menu) return;
+    let changed = false;
+    menu.days.forEach((day, i) => {
+      if (!day.skipped && !data.ctx.recipesById[day.recipeId]) {
+        Object.assign(day, { locked: false, ...pickForDay(i, menu.days, data.ctx) });
+        changed = true;
+      }
+    });
+    if (changed) data.state.setMenu(menu);
+  }
 
   function save(menu, message) {
     data.state.setMenu(menu);
@@ -25,156 +46,199 @@ export function renderMenuView(container, { store }) {
     render();
   }
 
-  function newMenu() {
-    const previous = data.state.getMenu();
+  function newMenu(announce = true) {
+    const previous = getMenu();
     const keep = previous ? { days: previous.days.map((d) => ({ ...d, recipeId: d.locked ? d.recipeId : null })) } : null;
     const menu = planWeek(data.ctx, { seed: Date.now() % 2147483647, previous: keep, costFn: data.costFn });
-    save(menu, 'Nieuw weekmenu gemaakt ✓');
+    save(menu, announce ? 'Nieuw weekmenu gemaakt' : null);
   }
 
   function updateDay(i, changes, message) {
-    const menu = data.state.getMenu();
+    const menu = getMenu();
     menu.days[i] = { ...menu.days[i], ...changes };
     save(menu, message);
   }
 
+  function swap(i, reopen = false) {
+    save(replaceDay(getMenu(), i, data.ctx), `${DAY_NAMES[i]}: ander gerecht`);
+    if (reopen) openRecipe(i);
+  }
+
+  function cookAnyway(i) {
+    const menu = getMenu();
+    menu.days[i].skipped = false;
+    const taken = menu.days.some((d, j) => j !== i && !d.skipped && d.recipeId === menu.days[i].recipeId);
+    if (!menu.days[i].recipeId || taken) Object.assign(menu.days[i], pickForDay(i, menu.days, data.ctx));
+    save(menu, `${DAY_NAMES[i]}: weer ingepland`);
+  }
+
   function render() {
-    const { profile, ctx, prices, state } = data;
-    const menu = state.getMenu();
-    const notices = [];
+    const { profile, prices } = data;
+    const menu = getMenu();
 
-    if (missingFields(profile).length || !data.profileExists) {
-      notices.push(h('p', { class: 'notice notice-warn' }, 'Vul eerst je profiel in, dan past het menu bij je huishouden. ', h('a', { href: '#/profiel', class: 'next-link' }, 'Naar profiel →')));
-    }
-    if (!prices.selected.length) {
-      notices.push(h('p', { class: 'notice' }, 'Je hebt nog geen winkels gekozen; prijzen zijn schattingen. ', h('a', { href: '#/winkels', class: 'next-link' }, 'Kies winkels →')));
-    }
-    if (prices.error) notices.push(h('p', { class: 'notice notice-warn' }, prices.error));
-
-    const counts = eligibleCounts(ctx);
-    if (counts.weekday < Math.min(5, profile.dinnersPerWeek) || counts.weekend < 2) {
-      notices.push(
-        h('p', { class: 'notice notice-warn' }, `Weinig keuze: met je profiel passen ${counts.weekday} recepten doordeweeks en ${counts.weekend} in het weekend. Ruimere kooktijd of minder "niet lusten" geeft meer afwisseling.`),
-      );
-    }
-
-    if (!menu) {
-      section.replaceChildren(
-        h('h2', { class: 'view-title' }, 'Weekmenu'),
-        ...notices,
+    if (!data.profileExists || missingFields(profile).length) {
+      setContent(view, 
+        pageHead('Deze week'),
         h(
           'div',
-          { class: 'card empty-state' },
-          h('p', { class: 'big', 'aria-hidden': 'true' }, '🍽️'),
-          h('p', {}, `Weekmand kiest ${profile.dinnersPerWeek} avondmaaltijden die passen bij je profiel, budget en winkels.`),
-          h('button', { type: 'button', class: 'btn btn-primary btn-block', onclick: newMenu }, 'Maak mijn weekmenu'),
+          { class: 'card empty' },
+          h('div', { class: 'emoji', 'aria-hidden': 'true' }, '👋'),
+          h('h2', {}, 'Eerst even kennismaken'),
+          h('p', {}, 'Vertel in een paar stappen wie er mee-eten en wat je lekker vindt. Daarna staat je weekmenu meteen klaar.'),
+          h('a', { class: 'btn btn-primary btn-lg btn-block', href: data.profileExists ? '#/profiel' : '#/welkom' }, data.profileExists ? 'Profiel afmaken' : 'Aan de slag'),
         ),
       );
       return;
     }
+    if (!menu) {
+      setContent(view, 
+        pageHead('Deze week'),
+        h('div', { class: 'card empty' }, h('div', { class: 'emoji', 'aria-hidden': 'true' }, '🍽️'), h('h2', {}, 'Klaar voor je weekmenu?'), h('p', {}, `Weekmand kiest ${profile.dinnersPerWeek} avondmaaltijden die bij je passen.`), h('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', onclick: () => newMenu() }, 'Maak mijn weekmenu')),
+      );
+      return;
+    }
 
-    const explained = explainMenu(menu, ctx);
+    const explained = explainMenu(menu, data.ctx);
     const cost = data.costFn(menu.days);
     const budget = profile.weeklyBudget;
     const planned = menu.days.filter((d) => !d.skipped && d.recipeId).length;
+    const portions = data.ctx.portions;
+    const priced = explained.filter((e) => e.costPerPortion !== null);
+    const perPortion = priced.length ? priced.reduce((sum, e) => sum + e.costPerPortion, 0) / priced.length : null;
+    const outdated = explained.filter((e) => e.excluded).length;
 
-    const summary = h(
-      'div',
-      { class: 'card summary' },
-      h('div', { class: 'summary-row' }, h('span', {}, `${planned} avondmaaltijden`), h('strong', {}, `± ${euro(cost)}`)),
-      budget && budgetBar(cost, budget),
-      h(
-        'p',
-        { class: 'hint hint-below' },
-        budget
-          ? cost > budget
-            ? `${euro(cost - budget)} boven je budget van ${euro(budget)}. Tip: tik op "Nieuw menu"; Weekmand kiest dan goedkopere gerechten (vastgezette dagen blijven).`
-            : `Binnen je budget van ${euro(budget)}.`
-          : 'Vul een weekbudget in bij je profiel voor een budgetcontrole.',
-        ` Inclusief ${profile.includeBreakfastLunch ? 'ontbijt en lunch' : 'alleen avondeten'}${prices.selected.length ? '' : ', geschatte prijzen'}.`,
+    setContent(view, 
+      pageHead(
+        'Deze week',
+        `${planned} avondmaaltijden · ${formatPortions(portions)}`,
+        h('button', { type: 'button', class: 'btn btn-icon', 'aria-label': 'Nieuw menu maken', title: 'Nieuw menu', onclick: () => newMenu() }, icon('refresh')),
       ),
-    );
-
-    const cards = menu.days.map((day, i) => dayCard(day, i, explained[i]));
-
-    section.replaceChildren(
-      h('h2', { class: 'view-title' }, 'Weekmenu'),
-      ...notices,
-      summary,
-      ...cards,
       h(
         'div',
-        { class: 'action-stack' },
-        h('a', { href: '#/lijst', class: 'btn btn-primary btn-block' }, 'Naar boodschappenlijst →'),
-        h('button', { type: 'button', class: 'btn btn-secondary btn-block', onclick: newMenu }, '🔄 Nieuw menu (vastgezette dagen blijven)'),
+        { class: 'card summary' },
+        h('div', { class: 'summary-top' }, h('span', { class: 'muted' }, profile.includeBreakfastLunch ? 'Boodschappen deze week' : 'Avondeten deze week'), h('span', { class: 'big-number' }, euro(cost))),
+        budget && budgetBar(cost, budget),
+        h(
+          'div',
+          { class: 'summary-foot' },
+          h('span', {}, budget ? (cost > budget ? `${euro(cost - budget)} boven budget` : `Nog ${euro(budget - cost)} over`) : 'Geen budget ingesteld'),
+          perPortion !== null && h('span', {}, `gem. ${euro(perPortion)} p.p.`),
+        ),
+      ),
+      outdated > 0 && banner('warn', `${outdated === 1 ? 'Eén gerecht past' : `${outdated} gerechten passen`} niet meer bij je profiel. Maak een nieuw menu of wissel ze.`),
+      !prices.selected.length && banner('info', 'Je hebt nog geen winkel gekozen, dus de prijzen zijn schattingen.', { href: '#/winkels', label: 'Kies winkels' }),
+      prices.error && banner('warn', prices.error),
+      budget && cost > budget && banner('warn', 'Dit menu is duurder dan je budget. Tik op het vernieuw-icoon bovenaan: Weekmand kiest dan goedkopere gerechten. Vastgezette dagen blijven staan.'),
+      h('h2', { class: 'section-title' }, 'Jouw week'),
+      ...menu.days.map((day, i) => dayCard(day, i, explained[i])),
+      h(
+        'div',
+        { class: 'stack' },
+        h('a', { class: 'btn btn-primary btn-lg btn-block', href: '#/lijst' }, icon('cart'), 'Naar je boodschappenlijst'),
+        h('button', { type: 'button', class: 'btn btn-tonal btn-block', onclick: () => newMenu() }, icon('refresh'), 'Nieuw menu (vastgezette dagen blijven)'),
       ),
     );
   }
 
   function dayCard(day, i, info) {
     const name = DAY_NAMES[i];
-    if (day.skipped) {
+    if (day.skipped || !info.recipe) {
       return h(
-        'article',
-        { class: 'card day skipped' },
-        h('div', { class: 'day-head' }, h('h3', {}, name), h('span', { class: 'badge' }, 'Geen maaltijd')),
-        h('button', {
-          type: 'button',
-          class: 'btn btn-secondary',
-          onclick: () => {
-            const menu = data.state.getMenu();
-            menu.days[i].skipped = false;
-            if (!menu.days[i].recipeId || menu.days.some((d, j) => j !== i && !d.skipped && d.recipeId === menu.days[i].recipeId)) {
-              menu.days[i].recipeId = rankCandidates(i, menu.days, data.ctx)[0]?.recipe.id ?? null;
-            }
-            save(menu, `${name}: toch koken ✓`);
-          },
-        }, 'Toch koken'),
+        'div',
+        { class: 'day skipped' },
+        h('span', { class: 'dish-tile', 'aria-hidden': 'true' }, '🌙'),
+        h('div', { class: 'day-body' }, h('div', { class: 'day-label' }, name), h('div', { class: 'muted small' }, 'Geen maaltijd gepland')),
+        h('button', { type: 'button', class: 'btn btn-tonal', onclick: () => cookAnyway(i) }, 'Toch koken'),
       );
     }
-    const recipe = info.recipe;
-    if (!recipe) {
-      return h('article', { class: 'card day' }, h('div', { class: 'day-head' }, h('h3', {}, name)), h('p', { class: 'notice notice-warn notice-inline' }, 'Geen passend recept gevonden voor deze dag.'));
-    }
-    const scale = data.ctx.portions / recipe.servings;
-    const meta = [`${recipe.time} min`, cuisineLabel[recipe.cuisine], info.costPerPortion !== null ? `± ${euro(info.costPerPortion)} p.p.` : null].filter(Boolean).join(' · ');
+    const r = info.recipe;
+    const why = info.excluded
+      ? h('p', { class: 'dish-why warn' }, `Past niet meer bij ${EXCLUDED_TEXT[info.excluded] ?? 'je profiel'}`)
+      : info.note
+        ? h('p', { class: 'dish-why warn' }, info.note)
+        : info.reasons[0] && h('p', { class: 'dish-why' }, info.reasons[0].split(' (')[0] + (info.reasons.length > 1 ? ` · +${info.reasons.length - 1}` : ''));
 
     return h(
       'article',
-      { class: `card day${day.locked ? ' locked' : ''}` },
-      h('div', { class: 'day-head' }, h('h3', {}, name), day.locked && h('span', { class: 'badge badge-actueel' }, '🔒 Vast')),
-      h('p', { class: 'dish' }, recipe.name),
-      h('p', { class: 'hint' }, meta),
-      info.excluded && h('p', { class: 'notice notice-warn notice-inline' }, `Past niet meer bij ${EXCLUDED_TEXT[info.excluded] ?? 'je profiel'}. Tik op "Ander gerecht".`),
-      info.reasons.length && h('ul', { class: 'reasons', 'aria-label': 'Waarom dit gerecht' }, info.reasons.map((r) => h('li', {}, r))),
+      { class: `day${day.locked ? ' locked' : ''}`, tabindex: 0, role: 'button', 'aria-label': `${name}: ${r.name}. Tik voor recept en opties.`, onclick: () => openRecipe(i), onkeydown: (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openRecipe(i)) },
+      h('span', { class: 'dish-tile', 'aria-hidden': 'true' }, MAIN_EMOJI[r.main] ?? '🍽️'),
       h(
         'div',
-        { class: 'day-actions' },
-        h('button', { type: 'button', class: 'btn btn-secondary', disabled: day.locked, onclick: () => save(replaceDay(data.state.getMenu(), i, data.ctx), `${name}: ander gerecht ✓`) }, '🔄 Ander gerecht'),
-        h('button', { type: 'button', class: 'btn btn-secondary', 'aria-pressed': String(day.locked), onclick: () => updateDay(i, { locked: !day.locked }, day.locked ? `${name} losgemaakt` : `${name} vastgezet 🔒`) }, day.locked ? '🔓 Losmaken' : '🔒 Vastzetten'),
-        h('button', { type: 'button', class: 'btn btn-ghost', disabled: day.locked, onclick: () => updateDay(i, { skipped: true }, `${name}: geen maaltijd`) }, 'Overslaan'),
+        { class: 'day-body' },
+        h('div', { class: 'day-label' }, name, day.locked && icon('lock', 14)),
+        h('div', { class: 'dish-name' }, r.name),
+        h('div', { class: 'dish-meta' }, h('span', {}, icon('clock', 14), `${r.time} min`), h('span', {}, cuisineLabel[r.cuisine]), info.costPerPortion !== null && h('span', {}, `${euro(info.costPerPortion)} p.p.`)),
+        why,
       ),
+      !day.locked &&
+        h(
+          'button',
+          {
+            type: 'button',
+            class: 'btn btn-icon',
+            'aria-label': `${name}: ander gerecht`,
+            title: 'Ander gerecht',
+            onclick: (e) => {
+              e.stopPropagation();
+              swap(i);
+            },
+          },
+          icon('refresh', 18),
+        ),
+    );
+  }
+
+  function openRecipe(i) {
+    const day = getMenu().days[i];
+    const info = explainMenu(getMenu(), data.ctx)[i];
+    const r = info.recipe;
+    if (!r) return;
+    const scale = data.ctx.portions / r.servings;
+    let close = () => {};
+    const act = (fn) => () => {
+      close();
+      fn();
+    };
+
+    close = openSheet(
+      DAY_NAMES[i],
       h(
-        'details',
-        { class: 'recipe' },
-        h('summary', {}, 'Recept bekijken'),
-        h('h4', {}, `Ingrediënten (${formatPortions(data.ctx.portions)})`),
+        'div',
+        { class: 'recipe-hero' },
+        h('span', { class: 'dish-tile', 'aria-hidden': 'true' }, MAIN_EMOJI[r.main] ?? '🍽️'),
+        h('div', {}, h('h2', {}, r.name), h('div', { class: 'dish-meta' }, h('span', {}, icon('clock', 14), `${r.time} min`), h('span', {}, cuisineLabel[r.cuisine]), info.costPerPortion !== null && h('span', {}, `± ${euro(info.costPerPortion)} p.p.`))),
+      ),
+      (info.reasons.length || info.note || info.excluded) &&
         h(
           'ul',
-          { class: 'ingredients' },
-          recipe.ingredients.map(({ id, amount }) => {
-            const ing = data.ctx.ingredientsById[id];
-            return h('li', {}, h('span', {}, ing?.name ?? id), h('span', { class: 'hint' }, formatAmount(amount * scale, ing?.unit ?? 'g')));
-          }),
+          { class: 'reasons', 'aria-label': 'Waarom dit gerecht' },
+          info.excluded && h('li', { class: 'warn' }, icon('alert', 16), `Past niet meer bij ${EXCLUDED_TEXT[info.excluded] ?? 'je profiel'}.`),
+          info.note && h('li', { class: 'warn' }, icon('info', 16), info.note),
+          info.reasons.map((reason) => h('li', {}, icon('check', 16), reason)),
         ),
-        h('h4', {}, 'Bereiding'),
-        h('ol', { class: 'steps' }, recipe.steps.map((s) => h('li', {}, s))),
+      h(
+        'div',
+        { class: 'sheet-actions' },
+        h('button', { type: 'button', class: 'btn btn-tonal', disabled: day.locked, onclick: () => { close(); swap(i, true); } }, icon('refresh'), 'Ander gerecht'),
+        h('button', { type: 'button', class: 'btn btn-tonal', 'aria-pressed': String(day.locked), onclick: act(() => updateDay(i, { locked: !day.locked }, day.locked ? `${DAY_NAMES[i]} losgemaakt` : `${DAY_NAMES[i]} vastgezet`)) }, icon(day.locked ? 'unlock' : 'lock'), day.locked ? 'Losmaken' : 'Vastzetten'),
+        h('button', { type: 'button', class: 'btn btn-tonal', disabled: day.locked, onclick: act(() => updateDay(i, { skipped: true }, `${DAY_NAMES[i]}: geen maaltijd`)) }, icon('skip'), 'Overslaan'),
       ),
+      h('h3', { class: 'sub-title' }, `Ingrediënten · ${formatPortions(data.ctx.portions)}`),
+      h(
+        'ul',
+        { class: 'ingredients' },
+        r.ingredients.map(({ id, amount }) => {
+          const ing = data.ctx.ingredientsById[id];
+          return h('li', {}, h('span', {}, ing?.name ?? id), h('span', {}, formatAmount(amount * scale, ing?.unit ?? 'g')));
+        }),
+      ),
+      h('h3', { class: 'sub-title' }, 'Bereiding'),
+      h('ol', { class: 'steps' }, r.steps.map((s) => h('li', {}, s))),
     );
   }
 }
 
 function formatPortions(p) {
-  const text = Number.isInteger(p) ? String(p) : String(p).replace('.5', '½');
+  const text = Number.isInteger(p) ? String(p) : `${Math.floor(p)}½`;
   return `${text} ${p === 1 ? 'portie' : 'porties'}`;
 }

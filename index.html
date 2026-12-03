@@ -3,7 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#2c7a4b" />
+    <meta name="theme-color" content="#f4f5f1" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1310" media="(prefers-color-scheme: dark)" />
     <meta name="description" content="Weekmenu en boodschappenlijst op basis van je profiel en supermarktprijzen." />
     <link rel="manifest" href="./manifest.webmanifest" />
     <link rel="icon" href="./icons/icon.svg" type="image/svg+xml" />
@@ -15,8 +16,10 @@
     <title>Weekmand</title>
   </head>
   <body>
-    <header class="app-header">
-      <h1>Weekmand</h1>
+    <header class="appbar">
+      <div class="appbar-inner">
+        <a class="brand" href="#/menu"><img src="./icons/icon.svg" alt="" width="30" height="30" />Weekmand</a>
+      </div>
     </header>
 
     <!-- Hier tekent de router het actieve scherm in (zie src/ui/router.js). -->
@@ -26,10 +29,22 @@
 
     <!-- Tabbalk onderin: goed bereikbaar met één duim. -->
     <nav class="tabbar" aria-label="Hoofdmenu">
-      <a href="#/profiel" data-route="profiel"><span class="icon" aria-hidden="true">👤</span>Profiel</a>
-      <a href="#/winkels" data-route="winkels"><span class="icon" aria-hidden="true">🏪</span>Winkels</a>
-      <a href="#/menu" data-route="menu"><span class="icon" aria-hidden="true">🍽️</span>Menu</a>
-      <a href="#/lijst" data-route="lijst"><span class="icon" aria-hidden="true">🛒</span>Lijst</a>
+      <a href="#/menu" data-route="menu">
+        <span class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3v6a2 2 0 0 0 4 0V3M8 11v10M17 21V3c-2.2 1.6-3 4.6-3 8h3" /></svg></span>
+        Menu
+      </a>
+      <a href="#/lijst" data-route="lijst">
+        <span class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6.2" /><circle cx="10" cy="20" r="1.4" /><circle cx="17" cy="20" r="1.4" /></svg></span>
+        Lijst
+      </a>
+      <a href="#/winkels" data-route="winkels">
+        <span class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v10h16V10M3 10l2-6h14l2 6M3 10a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M10 20v-5h4v5" /></svg></span>
+        Winkels
+      </a>
+      <a href="#/profiel" data-route="profiel">
+        <span class="tab-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg></span>
+        Profiel
+      </a>
     </nav>
 
     <script type="module" src="./src/main.js"></script>

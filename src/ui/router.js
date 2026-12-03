@@ -20,9 +20,11 @@ export function startRouter({ routes, defaultRoute, outlet, nav }) {
 
   function render() {
     const requested = location.hash.replace(/^#\/?/, '');
-    const name = Object.hasOwn(routes, requested) ? requested : defaultRoute;
+    const fallback = typeof defaultRoute === 'function' ? defaultRoute() : defaultRoute;
+    const name = Object.hasOwn(routes, requested) ? requested : fallback;
 
     if (typeof cleanup === 'function') cleanup();
+    document.body.dataset.route = name; // de opmaak kan zo per scherm iets anders doen
     outlet.replaceChildren();
     cleanup = routes[name](outlet);
 

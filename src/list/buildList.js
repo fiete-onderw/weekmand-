@@ -6,13 +6,13 @@
 import { DEPARTMENTS, DIET_FORBIDDEN_TAGS } from '../data/constants.js';
 import { portionsFor, DAY_NAMES } from '../planner/planner.js';
 import { PLANNER_CONFIG } from '../planner/config.js';
+import { ingredientDisliked } from '../planner/rules.js';
 
 /** Mag dit ingrediënt volgens het profiel (dieet, allergieën, niet-lusten)? */
 export function ingredientAllowed(ing, profile) {
   if (DIET_FORBIDDEN_TAGS[profile.diet].some((t) => ing.tags.includes(t))) return false;
   if (ing.allergens.some((a) => profile.allergens.includes(a))) return false;
-  const name = ing.name.toLowerCase();
-  return !profile.dislikes.some((w) => name.includes(w));
+  return !ingredientDisliked(ing, profile.dislikes);
 }
 
 /**

@@ -96,10 +96,37 @@ describe('planWeek', () => {
   it('houdt vastgezette dagen en overgeslagen dagen bij een nieuw menu', () => {
     const first = planWeek(ctx, { seed: 3 });
     first.days[2].locked = true;
-    first.days[0].skipped = true;
+    first.days[0].skipped = true; // maandag uit eten…
+    first.days[5].skipped = false; // …zaterdag koken: nog steeds 5 avonden
     const second = planWeek(ctx, { seed: 99, previous: first });
     expect(second.days[2].recipeId).toBe(first.days[2].recipeId);
     expect(second.days[0].skipped).toBe(true);
+    expect(second.days[5].skipped).toBe(false);
+  });
+
+  it('volgt een gewijzigd aantal avonden uit het profiel', () => {
+    const first = planWeek(ctx, { seed: 3 }); // 5 avonden
+    const ctx3 = ctxFor(profile({ dinnersPerWeek: 3 }));
+    const second = planWeek(ctx3, { seed: 4, previous: first });
+    expect(second.days.filter((d) => !d.skipped).length).toBe(3);
+  });
+
+  it('laat nooit een dag leeg: rekt eerst de kooktijd op, dan herhaling', () => {
+    const quick = ctxFor(profile({ maxCookingTimeWeekday: 15, dinnersPerWeek: 7 })); // maar 1 recept ≤ 15 min
+    const menu = planWeek(quick, { seed: 1 });
+    expect(menu.days.every((d) => d.recipeId)).toBe(true);
+    const relaxedDay = menu.days.findIndex((d) => d.relaxed === 'kooktijd');
+    expect(menu.days.slice(0, 5).filter((d) => d.relaxed === 'kooktijd').length).toBe(4);
+    expect(explainMenu(menu, quick)[relaxedDay].note).toMatch(/geen sneller recept/);
+    expect(explainMenu(menu, quick)[relaxedDay].excluded).toBeNull();
+
+    const vegan = ctxFor(profile({ diet: 'veganistisch', dinnersPerWeek: 7 })); // maar 3 vegan recepten
+    const veganMenu = planWeek(vegan, { seed: 2 });
+    expect(veganMenu.days.every((d) => d.recipeId)).toBe(true);
+    expect(veganMenu.days.some((d) => d.relaxed === 'herhaling')).toBe(true);
+    for (const d of veganMenu.days) expect(vegan.recipesById[d.recipeId].diets).toContain('veganistisch');
+    const ids = veganMenu.days.map((d) => d.recipeId);
+    for (let i = 1; i < ids.length; i++) expect(ids[i]).not.toBe(ids[i - 1]); // geen herhaling op een buurdag
   });
 
   it('"ander gerecht" geeft een ander recept dat nog niet in de week staat', () => {
@@ -108,6 +135,29 @@ describe('planWeek', () => {
     expect(next.days[1].recipeId).not.toBe(menu.days[1].recipeId);
     const others = next.days.filter((d, i) => i !== 1 && !d.skipped).map((d) => d.recipeId);
     expect(others).not.toContain(next.days[1].recipeId);
+  });
+});
+
+describe('niet lusten', () => {
+  const byId = Object.fromEntries(ING.map((i) => [i.id, i]));
+  it('herkent hele woorden, meervouden en samenstellingen, maar niet stukjes van woorden', async () => {
+    const { termInText, ingredientDisliked } = await import('../src/planner/rules.js');
+    expect(termInText('ui', 'Ui')).toBe(true);
+    expect(termInText('ui', 'Uien')).toBe(true);
+    expect(termInText('ui', 'Kruidenmix')).toBe(false);
+    expect(termInText('ui', 'Fruit')).toBe(false);
+    expect(termInText('ei', 'Prei')).toBe(false);
+    expect(termInText('kip', 'Kipdijfilet')).toBe(true);
+    expect(termInText('champignons', 'Kastanjechampignon')).toBe(true);
+    expect(termInText('bonen', 'Sperziebonen')).toBe(true);
+    expect(ingredientDisliked({ name: 'Zalmfilet', tags: ['fish'] }, ['vis'])).toBe(true);
+    expect(ingredientDisliked({ name: 'Paprika', tags: [] }, ['vis'])).toBe(false);
+  });
+
+  it('sluit via de planner alleen recepten met dat ingrediënt uit', () => {
+    const ctx = ctxFor(profile({ dislikes: 'ui' }));
+    const out = RECIPES.filter((r) => exclusionReason(r, 6, ctx)).map((r) => r.id);
+    expect(out).toEqual(RECIPES.filter((r) => r.ingredients.some((i) => byId[i.id].id === 'ui')).map((r) => r.id));
   });
 });
 

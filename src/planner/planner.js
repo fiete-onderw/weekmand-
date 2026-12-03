@@ -74,20 +74,26 @@ function recipeStats(recipe, ctx) {
     }
     const part = perPortion * price.value;
     cost += part;
-    if (!driver || part > driver.part) driver = { part, ingredient: ing, price };
+    // "Voordelig bij": een flink ingrediënt dat bij jouw winkel duidelijk goedkoper is dan gemiddeld.
+    const typical = ctx.priceInfo.typicalPrice?.(id);
+    if (!price.estimated && typical) {
+      const saving = 1 - price.value / typical;
+      const weight = part * saving;
+      if (saving >= 0.15 && (!driver || weight > driver.weight)) driver = { weight, ingredient: ing, price, saving };
+    }
   }
   const processed = recipe.ingredients.some(({ id }) => ctx.ingredientsById[id]?.tags.includes('processed'));
   return { costPerPortion: ctx.priceInfo && priced ? cost : null, vegPerPortion: veg, processed, driver };
 }
 
 /** Waarom valt dit recept af voor deze dag? Geeft null als het mag. */
-export function exclusionReason(recipe, dayIndex, ctx) {
+export function exclusionReason(recipe, dayIndex, ctx, { ignoreTime = false } = {}) {
   const { profile, config } = ctx;
   if (!recipe.diets.includes(profile.diet)) return 'dieet';
   if (recipe.allergens.some((a) => profile.allergens.includes(a))) return 'allergie';
   if (dislikedIn(recipe, ctx.ingredientsById, profile.dislikes)) return 'lust je niet';
   const max = profile.maxCookingTimeWeekday;
-  if (max !== null && config.weekdays.includes(dayIndex) && recipe.time > max) return 'kooktijd';
+  if (!ignoreTime && max !== null && config.weekdays.includes(dayIndex) && recipe.time > max) return 'kooktijd';
   return null;
 }
 
@@ -144,7 +150,7 @@ export function scoreRecipe(recipe, dayIndex, days, ctx, rand = null) {
     if (r >= 0.15) {
       reason = `Goedkoop: ± ${euro(stats.costPerPortion)} per portie`;
       const d = stats.driver;
-      if (d && !d.price.estimated) reason += ` (${d.ingredient.name.toLowerCase()} ${unitPriceText(d.price.value, d.ingredient)} bij ${d.price.chainName})`;
+      if (d) reason += ` (${d.ingredient.name.toLowerCase()} voordelig bij ${d.price.chainName}: ${unitPriceText(d.price.value, d.ingredient)})`;
     }
     add(weights.cheap * priorities.cheap * r, reason);
   }
@@ -199,12 +205,40 @@ export function scoreRecipe(recipe, dayIndex, days, ctx, rand = null) {
 }
 
 /** Alle toegestane recepten voor een dag, beste eerst. Recepten die al elders in de week staan, vallen af. */
-export function rankCandidates(dayIndex, days, ctx, rand = null, exclude = []) {
-  const usedElsewhere = new Set(days.filter((d, i) => i !== dayIndex && !d.skipped && d.recipeId).map((d) => d.recipeId));
+export function rankCandidates(dayIndex, days, ctx, rand = null, exclude = [], { ignoreTime = false, allowRepeat = false } = {}) {
+  const blocked = new Set(
+    days
+      .filter((d, i) => i !== dayIndex && !d.skipped && d.recipeId && (!allowRepeat || Math.abs(i - dayIndex) === 1))
+      .map((d) => d.recipeId),
+  );
   return ctx.recipes
-    .filter((r) => !usedElsewhere.has(r.id) && !exclude.includes(r.id) && !exclusionReason(r, dayIndex, ctx))
+    .filter((r) => !blocked.has(r.id) && !exclude.includes(r.id) && !exclusionReason(r, dayIndex, ctx, { ignoreTime }))
     .map((r) => ({ recipe: r, ...scoreRecipe(r, dayIndex, days, ctx, rand) }))
     .sort((a, b) => b.total - a.total);
+}
+
+/**
+ * Kiest een recept voor een dag. Lukt het niet binnen de regels, dan rekken we stap voor stap op
+ * (nooit dieet, allergieën of "niet lusten"!):
+ * 1. alles volgens de regels;
+ * 2. kooktijd oprekken: het snelste passende recept;
+ * 3. herhaling toestaan (niet op een buurdag).
+ * @returns {{recipeId:string|null, relaxed:null|'kooktijd'|'herhaling'}}
+ */
+export function pickForDay(dayIndex, days, ctx, rand = null, exclude = []) {
+  const strict = rankCandidates(dayIndex, days, ctx, rand, exclude);
+  if (strict.length) return { recipeId: strict[0].recipe.id, relaxed: null };
+
+  const slower = rankCandidates(dayIndex, days, ctx, rand, exclude, { ignoreTime: true }).sort(
+    (a, b) => a.recipe.time - b.recipe.time || b.total - a.total,
+  );
+  if (slower.length) return { recipeId: slower[0].recipe.id, relaxed: 'kooktijd' };
+
+  for (const ignoreTime of [false, true]) {
+    const again = rankCandidates(dayIndex, days, ctx, rand, exclude, { ignoreTime, allowRepeat: true });
+    if (again.length) return { recipeId: again[0].recipe.id, relaxed: 'herhaling' };
+  }
+  return { recipeId: null, relaxed: null };
 }
 
 /**
@@ -217,21 +251,25 @@ export function rankCandidates(dayIndex, days, ctx, rand = null, exclude = []) {
  */
 export function planWeek(ctx, { seed = Date.now(), previous = null, costFn = null } = {}) {
   const rand = seededRandom(seed);
+  // Overgeslagen dagen van het vorige menu houden, zolang het aantal avonden nog klopt met het profiel.
+  const prevPlanned = previous?.days ? previous.days.filter((d) => !d.skipped).length : null;
+  const keepSkips = prevPlanned === ctx.profile.dinnersPerWeek;
   const days = DAY_NAMES.map((_, i) => {
     const prev = previous?.days?.[i];
     const locked = Boolean(prev?.locked && prev.recipeId && ctx.recipesById[prev.recipeId]);
     return {
       recipeId: locked ? prev.recipeId : null,
       locked,
-      skipped: prev ? Boolean(prev.skipped) : i >= ctx.profile.dinnersPerWeek,
+      skipped: locked ? false : keepSkips ? Boolean(prev?.skipped) : i >= ctx.profile.dinnersPerWeek,
       rejected: [],
       budgetSwap: false,
+      relaxed: locked ? prev.relaxed ?? null : null,
     };
   });
 
   for (let d = 0; d < days.length; d++) {
     if (days[d].skipped || days[d].locked) continue;
-    days[d].recipeId = rankCandidates(d, days, ctx, rand)[0]?.recipe.id ?? null;
+    Object.assign(days[d], pickForDay(d, days, ctx, rand));
   }
 
   const menu = { version: MENU_VERSION, createdAt: new Date().toISOString(), seed, days };
@@ -258,7 +296,7 @@ export function fitBudget(menu, ctx, costFn) {
       }
     });
     if (!best) break;
-    menu.days[best.d] = { ...menu.days[best.d], recipeId: best.id, budgetSwap: true };
+    menu.days[best.d] = { ...menu.days[best.d], recipeId: best.id, budgetSwap: true, relaxed: null };
     cost = best.newCost;
   }
   return cost;
@@ -267,17 +305,16 @@ export function fitBudget(menu, ctx, costFn) {
 /** Vervangt het gerecht van één dag door het volgende beste ("Ander gerecht"). */
 export function replaceDay(menu, dayIndex, ctx) {
   const day = menu.days[dayIndex];
-  const rejected = day.recipeId ? [...new Set([...day.rejected, day.recipeId])] : day.rejected;
+  let rejected = day.recipeId ? [...new Set([...(day.rejected ?? []), day.recipeId])] : day.rejected ?? [];
   const rand = seededRandom((menu.seed ?? 1) + dayIndex * 101 + rejected.length);
-  let ranked = rankCandidates(dayIndex, menu.days, ctx, rand, rejected);
-  let nextRejected = rejected;
-  if (!ranked.length) {
+  let pick = pickForDay(dayIndex, menu.days, ctx, rand, rejected);
+  if (!pick.recipeId) {
     // Alles al eens langsgekomen: opnieuw beginnen, maar niet hetzelfde gerecht terug.
-    nextRejected = day.recipeId ? [day.recipeId] : [];
-    ranked = rankCandidates(dayIndex, menu.days, ctx, rand, nextRejected);
+    rejected = day.recipeId ? [day.recipeId] : [];
+    pick = pickForDay(dayIndex, menu.days, ctx, rand, rejected);
   }
   const days = menu.days.map((d, i) =>
-    i === dayIndex ? { ...d, recipeId: ranked[0]?.recipe.id ?? d.recipeId, rejected: nextRejected, budgetSwap: false } : d,
+    i === dayIndex && pick.recipeId ? { ...d, ...pick, skipped: false, rejected, budgetSwap: false } : d,
   );
   return { ...menu, days };
 }
@@ -286,11 +323,15 @@ export function replaceDay(menu, dayIndex, ctx) {
 export function explainMenu(menu, ctx) {
   return menu.days.map((day, d) => {
     const recipe = ctx.recipesById[day.recipeId];
-    if (day.skipped || !recipe) return { recipe: null, reasons: [], costPerPortion: null, excluded: null };
+    if (day.skipped || !recipe) return { recipe: null, reasons: [], note: null, costPerPortion: null, excluded: null };
     const { reasons } = scoreRecipe(recipe, d, menu.days, ctx);
     if (day.budgetSwap) reasons.unshift('Gekozen om binnen je budget te blijven');
     if (day.locked) reasons.unshift('Vastgezet door jou');
-    return { recipe, reasons, costPerPortion: ctx.stats[recipe.id].costPerPortion, excluded: exclusionReason(recipe, d, ctx) };
+    let note = null;
+    if (day.relaxed === 'kooktijd') note = `Duurt ${recipe.time} min: er past geen sneller recept bij je profiel.`;
+    if (day.relaxed === 'herhaling') note = 'Komt vaker voor deze week: er passen te weinig verschillende recepten bij je profiel.';
+    const excluded = exclusionReason(recipe, d, ctx, { ignoreTime: day.relaxed !== null && day.relaxed !== undefined });
+    return { recipe, reasons, note, costPerPortion: ctx.stats[recipe.id].costPerPortion, excluded };
   });
 }
 

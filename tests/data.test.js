@@ -34,9 +34,9 @@ describe('ingredients.json', () => {
 });
 
 describe('recipes.json', () => {
-  it('bevat 40 recepten met unieke ids', () => {
-    expect(recipes.length).toBe(40);
-    expect(new Set(recipes.map((r) => r.id)).size).toBe(40);
+  it('bevat minstens 60 recepten met unieke ids', () => {
+    expect(recipes.length).toBeGreaterThanOrEqual(60);
+    expect(new Set(recipes.map((r) => r.id)).size).toBe(recipes.length);
   });
 
   it.each(recipes.map((r) => [r.id, r]))('%s is geldig en consistent', (id, r) => {
@@ -64,8 +64,14 @@ describe('recipes.json', () => {
     expect(count('veganistisch')).toBeGreaterThanOrEqual(7);
     expect(count('pescotarisch')).toBeGreaterThanOrEqual(16);
     expect(count('halal')).toBeGreaterThanOrEqual(28);
-    expect(recipes.filter((r) => r.time <= 30).length).toBeGreaterThanOrEqual(16);
-    expect(recipes.filter((r) => r.time <= 20).length).toBeGreaterThanOrEqual(6);
+    expect(recipes.filter((r) => r.time <= 30).length).toBeGreaterThanOrEqual(36);
+    // Genoeg snelle recepten, zodat de kooktijdkeuzes 15 en 20 min ook een volle week opleveren.
+    const quick = (max, diet) => recipes.filter((r) => r.time <= max && r.diets.includes(diet)).length;
+    expect(quick(15, 'alles')).toBeGreaterThanOrEqual(8);
+    expect(quick(20, 'alles')).toBeGreaterThanOrEqual(22);
+    expect(quick(20, 'vegetarisch')).toBeGreaterThanOrEqual(10);
+    expect(quick(20, 'veganistisch')).toBeGreaterThanOrEqual(6);
+    expect(quick(20, 'pescotarisch')).toBeGreaterThanOrEqual(13);
   });
 });
 

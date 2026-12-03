@@ -69,5 +69,10 @@ export function createPriceIndex({ chains = [], fallback = {}, overrides = {} })
     return best(ingId, need)?.cand?.a ?? null;
   }
 
-  return { options, best, unitPrice, packSize, chains };
+  /** Geschatte prijs per eenheid over alle ketens (om "voordelig hier" te kunnen bepalen). */
+  function typicalPrice(ingId) {
+    return fallback[ingId] ?? null;
+  }
+
+  return { options, best, unitPrice, packSize, typicalPrice, chains };
 }

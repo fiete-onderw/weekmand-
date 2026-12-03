@@ -1,11 +1,10 @@
-// Profielscherm: formulier tekenen, invullen, uitlezen en automatisch opslaan.
+// Profiel: als welkomstflow in stappen (eerste keer) of als instellingenscherm.
 //
 // Werkwijze:
-// 1. template() maakt de HTML. Die bevat ALLEEN vaste teksten uit profile.js,
-//    nooit tekst die de gebruiker typte (veiligheid: zo kan niemand HTML injecteren).
-// 2. fillForm() zet de opgeslagen waarden in de velden.
-// 3. Bij elke wijziging: refresh() werkt de zichtbare details bij,
-//    en na een korte pauze slaan we op (saveProfile).
+// 1. De HTML komt uit sjablonen met ALLEEN vaste teksten uit profile.js / constants.js
+//    (nooit tekst die de gebruiker typte: zo kan niemand HTML injecteren).
+// 2. fillForm() zet de opgeslagen waarden in de velden, readForm() leest ze uit.
+// 3. Bij elke wijziging: refresh() werkt de details bij en we slaan automatisch op.
 
 import {
   DIETS,
@@ -19,180 +18,190 @@ import {
   normalizeProfile,
   parseDislikes,
   budgetError,
-  missingFields,
   loadProfile,
   saveProfile,
   clearProfile,
 } from '../profile.js';
+import recipes from '../data/recipes.json';
+import ingredients from '../data/ingredients.json';
+import { profileInsights } from '../planner/insights.js';
+import { h, toast } from './dom.js';
+import { iconMarkup } from './icons.js';
 
-/** Wachttijd na de laatste toetsaanslag voordat we opslaan (in milliseconden). */
-const SAVE_DELAY_MS = 300;
+const SAVE_DELAY_MS = 350;
 
-/** Steppers (− / +) in het formulier, met hun grenzen. */
 const STEPPERS = [
   { name: 'adults', label: 'Volwassenen', limits: LIMITS.adults },
   { name: 'children', label: 'Kinderen', limits: LIMITS.children, hint: 'Een kind telt als een halve portie.' },
-  {
-    name: 'dinnersPerWeek',
-    label: 'Avondmaaltijden per week',
-    limits: LIMITS.dinnersPerWeek,
-    hint: 'Hoeveel avonden moet Weekmand voor je plannen?',
-  },
+  { name: 'dinnersPerWeek', label: 'Avondmaaltijden per week', limits: LIMITS.dinnersPerWeek, hint: 'Hoeveel avonden plant Weekmand voor je?' },
 ];
 
-/**
- * Tekent het profielscherm in `container`.
- * Geeft een opruimfunctie terug (de router roept die aan bij wisselen van scherm).
- */
-export function renderProfileView(container, { store }) {
-  const { profile, exists } = loadProfile(store);
-  container.innerHTML = template({ firstVisit: !exists, persistent: store.isPersistent });
+const STEPS = [
+  { id: 'huishouden', title: 'Wie eten er mee?', sub: 'Zo klopt de hoeveelheid op je lijst.' },
+  { id: 'eten', title: 'Wat eet je?', sub: 'Weekmand stelt alleen gerechten voor die hierbij passen.' },
+  { id: 'smaak', title: 'Wat vind je fijn?', sub: 'Hiermee kiest Weekmand gerechten die bij je passen.' },
+  { id: 'budget', title: 'Wat mag het kosten?', sub: 'Weekmand houdt je weekmenu binnen dit bedrag.' },
+];
 
-  const form = container.querySelector('#profile-form');
-  const toast = container.querySelector('.save-toast');
+export function renderProfileView(container, { store, wizard = false }) {
+  const { profile, exists } = loadProfile(store);
+  let step = wizard ? 0 : null; // 0 = welkom, 1-4 = stappen
   let budgetTouched = false;
   let saveTimer = null;
-  let toastTimer = null;
 
+  const view = h('section', { class: 'view' });
+  container.append(view);
+  view.innerHTML = template({ wizard, persistent: store.isPersistent });
+  const form = view.querySelector('form');
   fillForm(form, profile);
   refresh();
+  if (wizard) showStep(exists ? 1 : 0);
 
   // ---- opslaan ----
-
-  function saveNow() {
+  function saveNow(showToast = !wizard) {
     clearTimeout(saveTimer);
     saveTimer = null;
     const ok = saveProfile(store, readForm(form));
-    showToast(ok ? 'Opgeslagen ✓' : 'Opslaan mislukt');
+    if (showToast) toast(ok ? 'Opgeslagen' : 'Opslaan is niet gelukt');
   }
-
   function scheduleSave() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(saveNow, SAVE_DELAY_MS);
   }
 
-  function showToast(text) {
-    toast.textContent = text;
-    toast.classList.add('visible');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove('visible'), 1500);
-  }
-
-  // ---- zichtbare details bijwerken ----
-
+  // ---- details bijwerken ----
   function refresh() {
     const current = normalizeProfile(readForm(form));
 
-    // − / + knoppen uitzetten aan de rand van het bereik.
     for (const { name, limits } of STEPPERS) {
       const value = Number(form.elements[name].value);
       form.querySelector(`[data-for="${name}"][data-step="-1"]`).disabled = value <= limits.min;
       form.querySelector(`[data-for="${name}"][data-step="1"]`).disabled = value >= limits.max;
     }
-
-    // Tekst naast de schuifjes ("Belangrijk" enz.), ook voor schermlezers.
     for (const { id } of PRIORITIES) {
-      const input = form.elements[`priority-${id}`];
       const level = PRIORITY_LEVELS[current.priorities[id]];
       form.querySelector(`#pf-priority-${id}-out`).textContent = level;
-      input.setAttribute('aria-valuetext', level);
+      form.elements[`priority-${id}`].setAttribute('aria-valuetext', level);
     }
-
-    // Uitleg bij halal alleen tonen als halal gekozen is.
     form.querySelector('#pf-halal-hint').hidden = current.diet !== 'halal';
 
-    // "Niet lusten" als losse labels tonen, zodat je ziet hoe de app het begrijpt.
-    const chips = form.querySelector('#pf-dislikes-chips');
-    chips.replaceChildren();
-    const dislikes = parseDislikes(form.elements.dislikes.value);
-    if (dislikes.length === 0) {
-      const empty = document.createElement('span');
-      empty.className = 'hint';
-      empty.textContent = 'Nog niets ingevuld.';
-      chips.append(empty);
+    // Inzicht: hoeveel recepten passen er?
+    const insight = profileInsights(recipes, ingredients, current);
+    for (const el of form.querySelectorAll('[data-count-for]')) {
+      const n = insight.byTime[el.dataset.countFor];
+      el.textContent = `${n} recepten`;
     }
-    for (const item of dislikes) {
-      const chip = document.createElement('span');
-      chip.className = 'chip';
-      chip.textContent = item; // textContent: veilig, wordt nooit als HTML gelezen
-      chips.append(chip);
+    const tags = form.querySelector('#pf-dislike-tags');
+    tags.replaceChildren(
+      ...(insight.dislikeHits.length
+        ? insight.dislikeHits.map(({ word, count }) =>
+            h('span', { class: `chip ${count > 25 ? 'chip-warn' : 'chip-ok'}` }, `${word} · ${count === 0 ? 'zit in geen recept' : `${count} recepten minder`}`),
+          )
+        : [h('span', { class: 'hint' }, 'Nog niets ingevuld.')]),
+    );
+    for (const box of view.querySelectorAll('.insight')) {
+      const few = insight.weekday < Math.min(5, current.dinnersPerWeek);
+      box.classList.toggle('warn', few);
+      box.querySelector('.insight-num').textContent = insight.fits;
+      box.querySelector('.insight-text').textContent =
+        `van de ${insight.total} recepten passen bij je profiel` +
+        (current.maxCookingTimeWeekday ? `; ${insight.weekday} daarvan kun je doordeweeks binnen ${current.maxCookingTimeWeekday} minuten maken.` : '.') +
+        (few ? ' Dat is weinig: kies een ruimere kooktijd voor meer afwisseling.' : '');
     }
 
-    // Foutmelding bij het budget (pas na de eerste keer invullen, niet meteen bij openen).
-    const budgetInput = form.elements.weeklyBudget;
-    const error = budgetTouched ? budgetError(budgetInput.value) : null;
-    const errorEl = form.querySelector('#pf-budget-error');
-    errorEl.textContent = error ?? '';
-    budgetInput.setAttribute('aria-invalid', error ? 'true' : 'false');
+    const input = form.elements.weeklyBudget;
+    const error = budgetTouched ? budgetError(input.value) : null;
+    form.querySelector('#pf-budget-error').textContent = error ?? '';
+    input.setAttribute('aria-invalid', error ? 'true' : 'false');
+  }
 
-    // Bovenaan: is het profiel compleet?
-    const status = container.querySelector('#pf-completeness');
-    const missing = missingFields(current);
-    status.className = missing.length ? 'notice notice-warn' : 'notice notice-ok';
-    container.querySelector('#pf-completeness-text').textContent = missing.length
-      ? `Nog in te vullen: ${missing.join(', ')}.`
-      : '✓ Je profiel is compleet.';
-    // De links blijven hetzelfde element (alleen tonen/verbergen). Opnieuw maken zou een tik
-    // kunnen "missen" als het budgetveld net de focus verliest.
-    for (const link of container.querySelectorAll('.pf-next')) link.hidden = missing.length > 0;
+  // ---- stappen (welkomstflow) ----
+  function showStep(n) {
+    step = n;
+    view.querySelector('.wizard-hero').hidden = n !== 0;
+    for (const el of view.querySelectorAll('.wizard-progress, .wizard-head')) el.hidden = n === 0;
+    for (const section of form.querySelectorAll('[data-step-id]')) {
+      section.hidden = section.dataset.stepIndex !== String(n);
+    }
+    if (n > 0) {
+      const meta = STEPS[n - 1];
+      view.querySelector('.wizard-title').textContent = meta.title;
+      view.querySelector('.wizard-sub').textContent = meta.sub;
+      view.querySelector('.wizard-count').textContent = `Stap ${n} van ${STEPS.length}`;
+      view.querySelector('.wizard-progress .bar span').style.width = `${(n / STEPS.length) * 100}%`;
+    }
+    const back = view.querySelector('#wz-back');
+    const next = view.querySelector('#wz-next');
+    back.hidden = n === 0;
+    next.textContent = n === 0 ? 'Aan de slag' : n === STEPS.length ? 'Kies je winkels' : 'Volgende';
+    window.scrollTo({ top: 0 });
+  }
+
+  function next() {
+    if (step === STEPS.length) {
+      budgetTouched = true;
+      refresh();
+      if (budgetError(form.elements.weeklyBudget.value)) {
+        form.elements.weeklyBudget.focus();
+        return;
+      }
+      saveNow(false);
+      store.save('welkom', 1, true);
+      location.hash = '#/winkels';
+      return;
+    }
+    if (step > 0) saveNow(false);
+    showStep(step + 1);
   }
 
   // ---- gebeurtenissen ----
-
-  form.addEventListener('submit', (event) => event.preventDefault()); // Enter mag de pagina niet herladen
-
-  form.addEventListener('input', (event) => {
-    if (event.target.name === 'weeklyBudget') budgetTouched = true;
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (wizard) next();
+  });
+  form.addEventListener('input', (e) => {
+    if (e.target.name === 'weeklyBudget') budgetTouched = true;
     refresh();
     scheduleSave();
   });
-
-  // 'change' komt als je een veld verlaat: dan zetten we getallen netjes binnen de grenzen.
-  form.addEventListener('change', (event) => {
-    const stepper = STEPPERS.find((s) => s.name === event.target.name);
-    if (stepper) {
-      event.target.value = normalizeProfile(readForm(form))[stepper.name];
-      refresh();
-    }
-    if (event.target.name === 'weeklyBudget') {
-      budgetTouched = true;
-      refresh();
-    }
+  form.addEventListener('change', (e) => {
+    const stepper = STEPPERS.find((s) => s.name === e.target.name);
+    if (stepper) e.target.value = normalizeProfile(readForm(form))[stepper.name];
+    if (e.target.name === 'weeklyBudget') budgetTouched = true;
+    refresh();
     scheduleSave();
   });
-
-  form.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-step]');
+  form.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-step]');
     if (!button) return;
     const input = form.elements[button.dataset.for];
     const { limits } = STEPPERS.find((s) => s.name === button.dataset.for);
-    const next = Number(input.value) + Number(button.dataset.step);
-    input.value = Math.min(limits.max, Math.max(limits.min, next));
+    input.value = Math.min(limits.max, Math.max(limits.min, Number(input.value) + Number(button.dataset.step)));
     refresh();
     scheduleSave();
   });
 
-  container.querySelector('#pf-reset').addEventListener('click', () => {
-    if (!confirm('Weet je zeker dat je je profiel wilt wissen?')) return;
-    clearTimeout(saveTimer);
-    saveTimer = null;
-    clearProfile(store);
-    budgetTouched = false;
-    fillForm(form, createDefaultProfile());
-    refresh();
-    showToast('Profiel gewist');
-  });
+  if (wizard) {
+    view.querySelector('#wz-next').addEventListener('click', next);
+    view.querySelector('#wz-back').addEventListener('click', () => showStep(Math.max(0, step - 1)));
+  } else {
+    view.querySelector('#pf-reset').addEventListener('click', () => {
+      if (!confirm('Weet je zeker dat je je profiel wilt wissen? Je begint dan opnieuw.')) return;
+      clearTimeout(saveTimer);
+      saveTimer = null;
+      clearProfile(store);
+      store.remove('welkom');
+      budgetTouched = false;
+      fillForm(form, createDefaultProfile());
+      refresh();
+      location.hash = '#/welkom';
+    });
+  }
 
-  // Als de app gesloten wordt vlak na een wijziging: toch nog opslaan.
-  const flush = () => {
-    if (saveTimer) saveNow();
-  };
+  const flush = () => saveTimer && saveNow(false);
   window.addEventListener('pagehide', flush);
-
-  // Opruimen als de gebruiker naar een ander scherm gaat.
   return () => {
     flush();
-    clearTimeout(toastTimer);
     window.removeEventListener('pagehide', flush);
   };
 }
@@ -201,37 +210,32 @@ export function renderProfileView(container, { store }) {
 // Formulier ↔ profiel
 // ---------------------------------------------------------------------------
 
-/** Zet de waarden van een profiel in de formuliervelden. */
 function fillForm(form, profile) {
   const el = form.elements;
   for (const { name } of STEPPERS) el[name].value = profile[name];
   el.includeBreakfastLunch.checked = profile.includeBreakfastLunch;
   checkRadio(form, 'diet', profile.diet);
-  for (const input of form.querySelectorAll('input[name="allergens"]')) {
-    input.checked = profile.allergens.includes(input.value);
-  }
-  for (const input of form.querySelectorAll('input[name="favoriteCuisines"]')) {
-    input.checked = profile.favoriteCuisines.includes(input.value);
-  }
+  setChecks(form, 'allergens', profile.allergens);
+  setChecks(form, 'favoriteCuisines', profile.favoriteCuisines);
   el.dislikes.value = profile.dislikes.join(', ');
   el.weeklyBudget.value = profile.weeklyBudget === null ? '' : formatEuroInput(profile.weeklyBudget);
   checkRadio(form, 'maxCookingTimeWeekday', profile.maxCookingTimeWeekday ?? 'none');
   for (const { id } of PRIORITIES) el[`priority-${id}`].value = profile.priorities[id];
 }
 
-/** Leest de velden uit. Het resultaat gaat daarna door normalizeProfile() (zie profile.js). */
 function readForm(form) {
   const el = form.elements;
-  const cookTime = form.querySelector('input[name="maxCookingTimeWeekday"]:checked')?.value;
+  const checked = (name) => [...form.querySelectorAll(`input[name="${name}"]:checked`)].map((i) => i.value);
+  const cookTime = checked('maxCookingTimeWeekday')[0];
   return {
     adults: Number(el.adults.value),
     children: Number(el.children.value),
     dinnersPerWeek: Number(el.dinnersPerWeek.value),
     includeBreakfastLunch: el.includeBreakfastLunch.checked,
-    diet: form.querySelector('input[name="diet"]:checked')?.value,
-    allergens: [...form.querySelectorAll('input[name="allergens"]:checked')].map((i) => i.value),
-    favoriteCuisines: [...form.querySelectorAll('input[name="favoriteCuisines"]:checked')].map((i) => i.value),
-    dislikes: el.dislikes.value,
+    diet: checked('diet')[0],
+    allergens: checked('allergens'),
+    favoriteCuisines: checked('favoriteCuisines'),
+    dislikes: parseDislikes(el.dislikes.value),
     weeklyBudget: el.weeklyBudget.value,
     maxCookingTimeWeekday: cookTime === 'none' ? null : Number(cookTime),
     priorities: Object.fromEntries(PRIORITIES.map(({ id }) => [id, Number(el[`priority-${id}`].value)])),
@@ -239,12 +243,13 @@ function readForm(form) {
 }
 
 function checkRadio(form, name, value) {
-  for (const input of form.querySelectorAll(`input[name="${name}"]`)) {
-    input.checked = input.value === String(value);
-  }
+  for (const input of form.querySelectorAll(`input[name="${name}"]`)) input.checked = input.value === String(value);
 }
 
-/** 75 → "75", 75.5 → "75,50" (Nederlandse notatie in het invoerveld). */
+function setChecks(form, name, values) {
+  for (const input of form.querySelectorAll(`input[name="${name}"]`)) input.checked = values.includes(input.value);
+}
+
 function formatEuroInput(amount) {
   return Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace('.', ',');
 }
@@ -253,145 +258,143 @@ function formatEuroInput(amount) {
 // HTML-sjablonen (alleen vaste teksten, nooit gebruikersinvoer!)
 // ---------------------------------------------------------------------------
 
-function template({ firstVisit, persistent }) {
-  return `
-  <section class="view">
-    <h2 class="view-title">Jouw profiel</h2>
-    <p class="intro">
-      ${firstVisit ? 'Vul dit eenmalig in; je kunt het later altijd aanpassen.' : 'Wijzigingen worden automatisch opgeslagen.'}
-      Alles blijft op dit toestel, je hebt geen account nodig.
-    </p>
-    ${
-      persistent
-        ? ''
-        : `<p class="notice notice-warn" role="alert">
-             Je browser staat opslaan niet toe (bijvoorbeeld in privémodus).
-             Je profiel wordt daarom niet onthouden als je de app sluit.
-           </p>`
-    }
-    <p id="pf-completeness" class="notice">
-      <span id="pf-completeness-text" aria-live="polite"></span>
-      <a href="#/winkels" class="next-link pf-next" hidden>Volgende: kies je winkels →</a>
-    </p>
+function template({ wizard, persistent }) {
+  const warnStorage = persistent
+    ? ''
+    : `<div class="banner banner-warn" role="alert">${iconMarkup('alert')}<div class="banner-body"><p>Je browser staat opslaan niet toe (bijvoorbeeld in privémodus). Je profiel wordt niet onthouden als je de app sluit.</p></div></div>`;
 
-    <form id="profile-form" novalidate>
-      <fieldset class="card">
-        <legend>Huishouden</legend>
-        ${stepper(STEPPERS[0])}
-        ${stepper(STEPPERS[1])}
-      </fieldset>
+  const insightCard = `
+    <div class="card insight" aria-live="polite">
+      <div class="insight-num">–</div>
+      <p class="insight-text"></p>
+    </div>`;
 
-      <fieldset class="card">
-        <legend>Maaltijden</legend>
-        ${stepper(STEPPERS[2])}
+  const sections = [
+    // 1. Huishouden
+    `<div class="card">
+       ${STEPPERS.slice(0, 2).map(stepper).join('')}
+     </div>
+     <div class="card">
+       ${stepper(STEPPERS[2])}
+       <label class="row-between field">
+         <span><span class="label">Ontbijt en lunch ook op de lijst</span>
+         <span class="hint" style="margin:0">Brood, beleg, zuivel en fruit per persoon.</span></span>
+         <input type="checkbox" class="switch" name="includeBreakfastLunch" />
+       </label>
+     </div>`,
+    // 2. Eten
+    `<div class="card">
+       <fieldset class="field">
+         <legend class="label">Dieet</legend>
+         <div class="pills">${DIETS.map((d) => pill('radio', 'diet', d.id, d.label)).join('')}</div>
+         <p id="pf-halal-hint" class="hint" style="margin:10px 0 0" hidden>Weekmand kiest recepten zonder varkensvlees en alcohol. Of vlees halal is, staat op het etiket.</p>
+       </fieldset>
+     </div>
+     <div class="card">
+       <fieldset class="field">
+         <legend class="label">Allergieën en intoleranties</legend>
+         <div class="pills">${ALLERGENS.map((a) => pill('checkbox', 'allergens', a.id, a.label)).join('')}</div>
+       </fieldset>
+       <div class="banner banner-warn" style="margin:0">${iconMarkup('alert')}<div class="banner-body"><p><strong>Controleer altijd het etiket.</strong> Weekmand filtert op de ingrediënten van zijn recepten, maar productdata kan onvolledig zijn en producten kunnen sporen bevatten.</p></div></div>
+     </div>
+     <div class="card">
+       <label class="label" for="pf-dislikes">Dit lust ik niet</label>
+       <span class="hint" id="pf-dislikes-hint">Scheid met komma's. Ook groepen werken, zoals "vis" of "vlees".</span>
+       <textarea id="pf-dislikes" name="dislikes" rows="2" autocomplete="off" placeholder="bijv. champignons, koriander" aria-describedby="pf-dislikes-hint"></textarea>
+       <div id="pf-dislike-tags" class="tags" aria-live="polite"></div>
+     </div>`,
+    // 3. Smaak
+    `<div class="card">
+       <fieldset class="field">
+         <legend class="label">Maximale kooktijd op doordeweekse dagen</legend>
+         <span class="hint">In het weekend mag het langer duren.</span>
+         <div class="pills">${COOKING_TIME_OPTIONS.map((m) => pill('radio', 'maxCookingTimeWeekday', m ?? 'none', m ? `${m} min` : 'Geen limiet', `<small data-count-for="${m}"></small>`)).join('')}</div>
+       </fieldset>
+     </div>
+     <div class="card">
+       <fieldset class="field">
+         <legend class="label">Favoriete keukens</legend>
+         <span class="hint">Deze keukens krijgen voorrang. Niets kiezen = geen voorkeur.</span>
+         <div class="pills">${CUISINES.map((c) => pill('checkbox', 'favoriteCuisines', c.id, c.label)).join('')}</div>
+       </fieldset>
+     </div>
+     <div class="card">
+       <span class="label">Wat vind je belangrijk?</span>
+       <span class="hint">Weekmand weegt dit mee bij het kiezen van gerechten.</span>
+       ${PRIORITIES.map(slider).join('')}
+     </div>`,
+    // 4. Budget
+    `<div class="card">
+       <label class="label" for="pf-budget">Weekbudget voor boodschappen</label>
+       <span class="hint" id="pf-budget-hint">Voor alle boodschappen van de week, ook ontbijt en lunch als je die aanzet.</span>
+       <div class="money"><span aria-hidden="true">€</span>
+         <input id="pf-budget" class="input" name="weeklyBudget" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="75" aria-describedby="pf-budget-hint pf-budget-error" />
+       </div>
+       <p id="pf-budget-error" class="error" aria-live="polite"></p>
+     </div>
+     ${wizard ? insightCard : ''}`,
+  ];
 
-        <label class="switch-row">
-          <span>
-            <span class="field-label">Ontbijt en lunch ook op de lijst</span>
-            <span class="hint">Eenvoudige standaardproducten per persoon, zoals brood, beleg en melk.</span>
-          </span>
-          <input type="checkbox" class="switch" name="includeBreakfastLunch" />
-        </label>
-
-        <fieldset class="subfield">
-          <legend class="field-label">Maximale kooktijd op doordeweekse dagen</legend>
-          <div class="pills">
-            ${COOKING_TIME_OPTIONS.map((m) => pill('radio', 'maxCookingTimeWeekday', m ?? 'none', m ? `${m} min` : 'Geen limiet')).join('')}
-          </div>
-        </fieldset>
-      </fieldset>
-
-      <fieldset class="card">
-        <legend>Dieet</legend>
-        <div class="pills">
-          ${DIETS.map((d) => pill('radio', 'diet', d.id, d.label)).join('')}
-        </div>
-        <p id="pf-halal-hint" class="hint hint-below" hidden>
-          Bij halal kiest Weekmand recepten zonder varkensvlees en alcohol.
-          Of het vlees halal is, kun je alleen op het etiket of bij de slager controleren.
-        </p>
-      </fieldset>
-
-      <fieldset class="card">
-        <legend>Allergieën en intoleranties</legend>
-        <div class="pills">
-          ${ALLERGENS.map((a) => pill('checkbox', 'allergens', a.id, a.label)).join('')}
-        </div>
-        <p class="notice notice-warn notice-inline" role="note">
-          <strong>Let op:</strong> Weekmand filtert op de ingrediënten in zijn eigen recepten.
-          Controleer altijd het etiket van elk product: productdata kan onvolledig zijn
-          en producten kunnen sporen van allergenen bevatten.
-        </p>
-      </fieldset>
-
-      <fieldset class="card">
-        <legend>Favoriete keukens</legend>
-        <p class="hint">Gerechten uit deze keukens krijgen voorrang. Niets aangevinkt = geen voorkeur.</p>
-        <div class="pills">
-          ${CUISINES.map((c) => pill('checkbox', 'favoriteCuisines', c.id, c.label, c.hint)).join('')}
-        </div>
-      </fieldset>
-
-      <fieldset class="card">
-        <legend>Dit lust ik niet</legend>
-        <label class="field-label" for="pf-dislikes">Ingrediënten die je wilt vermijden</label>
-        <span class="hint" id="pf-dislikes-hint">Scheid met komma's, bijvoorbeeld: champignons, koriander, spruitjes</span>
-        <textarea id="pf-dislikes" name="dislikes" rows="3" autocomplete="off" aria-describedby="pf-dislikes-hint"></textarea>
-        <div id="pf-dislikes-chips" class="chips" aria-label="Wordt vermeden"></div>
-      </fieldset>
-
-      <fieldset class="card">
-        <legend>Budget</legend>
-        <label class="field-label" for="pf-budget">Weekbudget voor boodschappen</label>
-        <span class="hint" id="pf-budget-hint">Voor alle boodschappen van de week, dus ook ontbijt en lunch als je die aanzet.</span>
-        <div class="money">
-          <span aria-hidden="true">€</span>
-          <input id="pf-budget" name="weeklyBudget" type="text" inputmode="decimal" autocomplete="off"
-                 placeholder="bijv. 75" aria-describedby="pf-budget-hint pf-budget-error" />
-        </div>
-        <p id="pf-budget-error" class="error" aria-live="polite"></p>
-      </fieldset>
-
-      <fieldset class="card">
-        <legend>Wat vind je belangrijk?</legend>
-        <p class="hint">Weekmand weegt deze voorkeuren mee bij het kiezen van gerechten.</p>
-        ${PRIORITIES.map(slider).join('')}
-      </fieldset>
-
-      <a href="#/winkels" id="pf-next-bottom" class="btn btn-primary btn-block pf-next" hidden>Volgende: kies je winkels →</a>
-      <button type="button" id="pf-reset" class="danger-btn">Profiel wissen</button>
-    </form>
-
-    <div class="save-toast" role="status" aria-live="polite"></div>
-  </section>`;
-}
-
-function stepper({ name, label, limits, hint }) {
-  const hintId = `pf-${name}-hint`;
-  return `
-    <div class="field">
-      <label class="field-label" for="pf-${name}">${label}</label>
-      ${hint ? `<span class="hint" id="${hintId}">${hint}</span>` : ''}
-      <div class="stepper">
-        <button type="button" class="stepper-btn" data-step="-1" data-for="${name}" aria-label="${label}: één minder">−</button>
-        <input id="pf-${name}" name="${name}" type="number" inputmode="numeric"
-               min="${limits.min}" max="${limits.max}" step="1" ${hint ? `aria-describedby="${hintId}"` : ''} />
-        <button type="button" class="stepper-btn" data-step="1" data-for="${name}" aria-label="${label}: één meer">+</button>
+  if (wizard) {
+    return `
+      <div class="wizard-hero hero">
+        <img class="hero-logo" src="./icons/icon.svg" alt="" />
+        <h1>Welkom bij Weekmand</h1>
+        <p>Je weekmenu en boodschappenlijst in één keer klaar, afgestemd op jouw huishouden en budget.</p>
+        <ul class="features">
+          <li>${iconMarkup('utensils', 22)}<span>Een weekmenu dat past bij je dieet, smaak en tijd</span></li>
+          <li>${iconMarkup('cart', 22)}<span>Een complete lijst met de prijzen van jouw supermarkt</span></li>
+          <li>${iconMarkup('lock', 22)}<span>Geen account: alles blijft op je eigen telefoon</span></li>
+        </ul>
       </div>
+      <div class="wizard-progress" hidden><span class="wizard-count"></span><div class="bar"><span></span></div></div>
+      <div class="page-head wizard-head" hidden><div><h1 class="page-title wizard-title"></h1><p class="page-sub wizard-sub"></p></div></div>
+      ${warnStorage}
+      <form novalidate>
+        ${sections.map((html, i) => `<div data-step-id="${STEPS[i].id}" data-step-index="${i + 1}" hidden>${html}</div>`).join('')}
+        <button type="submit" hidden></button>
+      </form>
+      <div class="wizard-foot"><div class="btn-row">
+        <button type="button" id="wz-back" class="btn btn-ghost">Terug</button>
+        <button type="button" id="wz-next" class="btn btn-primary btn-lg">Volgende</button>
+      </div></div>`;
+  }
+
+  return `
+    <div class="page-head"><div><h1 class="page-title">Profiel</h1><p class="page-sub">Wijzigingen worden automatisch bewaard.</p></div></div>
+    ${warnStorage}
+    ${insightCard}
+    <form novalidate>
+      ${sections.map((html, i) => `<h2 class="section-title">${STEPS[i].title}</h2>${html}`).join('')}
+    </form>
+    <div class="stack">
+      <a class="btn btn-tonal btn-block" href="#/menu">Naar mijn weekmenu</a>
+      <button type="button" id="pf-reset" class="btn btn-ghost btn-block">Profiel wissen en opnieuw beginnen</button>
     </div>`;
 }
 
-function pill(type, name, value, label, title = '') {
-  const tip = title ? ` title="${title}"` : '';
-  const extra = title ? `<small>${title}</small>` : '';
-  return `<label class="pill"${tip}><input type="${type}" name="${name}" value="${value}" /><span>${label}${extra}</span></label>`;
+function stepper({ name, label, limits, hint }) {
+  return `
+    <div class="field row-between">
+      <span><label class="label" for="pf-${name}" style="margin:0">${label}</label>
+      ${hint ? `<span class="hint" style="margin:0">${hint}</span>` : ''}</span>
+      <span class="stepper">
+        <button type="button" data-step="-1" data-for="${name}" aria-label="${label}: één minder">${iconMarkup('minus', 18)}</button>
+        <input id="pf-${name}" name="${name}" type="number" inputmode="numeric" min="${limits.min}" max="${limits.max}" step="1" />
+        <button type="button" data-step="1" data-for="${name}" aria-label="${label}: één meer">${iconMarkup('plus', 18)}</button>
+      </span>
+    </div>`;
+}
+
+function pill(type, name, value, label, extra = '') {
+  return `<label class="pill"><input type="${type}" name="${name}" value="${value}" /><span>${label}${extra}</span></label>`;
 }
 
 function slider({ id, label }) {
   const { min, max } = LIMITS.priority;
   return `
     <div class="field">
-      <label class="field-label" for="pf-priority-${id}">${label}</label>
+      <label class="label" for="pf-priority-${id}">${label}</label>
       <div class="slider-row">
         <input id="pf-priority-${id}" name="priority-${id}" type="range" min="${min}" max="${max}" step="1" />
         <output id="pf-priority-${id}-out" for="pf-priority-${id}"></output>

@@ -6,7 +6,7 @@
 // - Bestanden in /assets/ (namen met een hash, veranderen nooit): eerst de kopie.
 // - Andere websites (OpenStreetMap): niet aanraken.
 
-const VERSION = 'weekmand-v1';
+const VERSION = 'weekmand-v2'; // ophogen bij grote wijzigingen: oude opslag wordt dan opgeruimd
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

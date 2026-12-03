@@ -15,8 +15,10 @@ const store = createStore();
 startRouter({
   outlet: document.getElementById('app'),
   nav: document.querySelector('.tabbar'),
-  defaultRoute: store.load('menu', 1) ? 'lijst' : 'profiel',
+  // Nieuw? Dan de welkomstflow. Al een menu? Dan de lijst (handig in de winkel). Anders het menu.
+  defaultRoute: () => (!store.load('profiel', 1) ? 'welkom' : store.load('menu', 1) ? 'lijst' : 'menu'),
   routes: {
+    welkom: (el) => renderProfileView(el, { store, wizard: true }),
     profiel: (el) => renderProfileView(el, { store }),
     winkels: (el) => renderStoresView(el, { store }),
     menu: (el) => renderMenuView(el, { store }),
