@@ -8,6 +8,7 @@ import { loadProfile } from './profile.js';
 import { loadPriceIndex } from './data/priceData.js';
 import { createContext } from './planner/planner.js';
 import { createCostFn } from './list/buildList.js';
+import { OVERRIDES_VERSION, OVERRIDE_MIGRATIONS } from './list/userPrices.js';
 
 export const MAX_STORES = 2;
 
@@ -30,8 +31,9 @@ export function createAppState(store) {
     /** Laatst gevonden winkels in de buurt (alleen namen en afstanden, géén locatie). */
     getNearby: () => get('buurt', null),
     setNearby: (result) => set('buurt', result),
-    getOverrides: () => get('productkeuzes', {}),
-    setOverrides: (overrides) => set('productkeuzes', overrides),
+    /** Eigen productkeuzes en prijzen (versie 2; versie 1 wordt automatisch omgezet). */
+    getOverrides: () => store.load('productkeuzes', OVERRIDES_VERSION, { migrate: OVERRIDE_MIGRATIONS })?.data ?? {},
+    setOverrides: (overrides) => store.save('productkeuzes', OVERRIDES_VERSION, overrides),
   };
 }
 

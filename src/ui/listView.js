@@ -3,6 +3,7 @@ import { h, setContent, toast, skeleton, budgetBar, openSheet, pageHead, banner,
 import { icon } from './icons.js';
 import { loadPlanningData } from '../state.js';
 import { computeNeeds, buildList } from '../list/buildList.js';
+import { setProductChoice } from '../list/userPrices.js';
 import { euro, formatAmount, freshnessShort, formatDate } from '../format.js';
 
 
@@ -211,10 +212,7 @@ export function renderListView(container, { store }) {
     const options = prices.index.options(item.ingId, item.need);
     const current = item.option;
     const pick = (o) => {
-      const overrides = state.getOverrides();
-      if (o) overrides[item.ingId] = { chainId: o.chainId, l: o.cand.l };
-      else delete overrides[item.ingId];
-      state.setOverrides(overrides);
+      state.setOverrides(setProductChoice(state.getOverrides(), item.ingId, o));
       close();
       toast(o ? 'Product gekozen' : 'Weekmand kiest weer zelf');
       load();

@@ -223,7 +223,7 @@ describe('prijzen en budget', () => {
   });
 
   it('respecteert de keuze van de gebruiker', () => {
-    const own = createPriceIndex({ chains: [CHAIN], overrides: { kipfilet: { chainId: 'jumbo', l: 'kip1000' } } });
+    const own = createPriceIndex({ chains: [CHAIN], overrides: { kipfilet: { product: { chainId: 'jumbo', l: 'kip1000' } } } });
     const best = own.best('kipfilet', 300);
     expect(best.cand.l).toBe('kip1000');
     expect(best.userChoice).toBe(true);
