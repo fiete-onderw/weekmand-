@@ -39,9 +39,17 @@ function withEntry(overrides, ingId, change) {
   return next;
 }
 
-/** Zelf een product kiezen (of met null: Weekmand weer laten kiezen). */
+/**
+ * Zelf een product kiezen (of met null: Weekmand weer laten kiezen).
+ * Hoorde een eigen prijs bij een ander product, dan vervalt die (hij klopt niet meer).
+ */
 export function setProductChoice(overrides, ingId, option) {
-  return withEntry(overrides, ingId, { product: option ? { chainId: option.chainId, l: option.cand.l } : undefined });
+  const price = overrides[ingId]?.price;
+  const priceStillFits = price && option && price.chainId === option.chainId && price.l === option.cand.l;
+  return withEntry(overrides, ingId, {
+    product: option ? { chainId: option.chainId, l: option.cand.l } : undefined,
+    price: priceStillFits ? price : undefined,
+  });
 }
 
 /**
