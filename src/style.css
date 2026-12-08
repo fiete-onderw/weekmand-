@@ -227,10 +227,24 @@ body[data-route='welkom'] main {
 /* ---- Kaarten ---- */
 .card {
   background: var(--surface);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
+  border-radius: 14px;
+  box-shadow: 0 1px 0 var(--border);
   padding: 18px;
   margin: 0 0 14px;
+}
+
+/* Eén vel per onderwerp: regels gescheiden door dunne lijnen (docs/ontwerp.md, deel 2). */
+.card.sheet {
+  padding: 0;
+}
+
+.card.sheet > * {
+  margin: 0;
+  padding: 16px 18px;
+}
+
+.card.sheet > * + * {
+  border-top: 1px solid var(--border);
 }
 
 .card-title {
@@ -481,7 +495,33 @@ legend {
   min-width: 0;
 }
 
-/* Stepper − 2 + */
+/* Stepper − 2 +: label links, knoppen rechts, uitleg eronder over de volle breedte */
+.stepper-field {
+  display: flex;
+  flex-wrap: wrap; /* alleen op heel smalle schermen vallen de knoppen onder het label */
+  align-items: center;
+  gap: 4px 12px;
+}
+
+.stepper-field .label {
+  flex: 1 1 100px;
+  margin: 0;
+}
+
+.stepper-field .hint {
+  flex: 1 1 100%;
+  margin: 0;
+}
+
+.stepper {
+  grid-area: stepper;
+}
+
+.stepper-field .hint {
+  grid-area: hint;
+  margin: 2px 0 0;
+}
+
 .stepper {
   display: inline-flex;
   align-items: center;
@@ -517,7 +557,7 @@ legend {
 }
 
 .stepper input {
-  width: 48px;
+  width: 40px;
   border: 0;
   background: transparent;
   text-align: center;
@@ -728,33 +768,20 @@ textarea:focus {
   margin-top: 10px;
 }
 
-/* Inzicht-kaart in het profiel */
+/* Inzicht in het profiel: een gewone zin, geen tegel met een groot getal */
 .insight {
-  display: flex;
-  align-items: center;
-  gap: 14px;
+  margin: 0 2px 22px;
+  font-size: 1.05rem;
+  line-height: 1.5;
 }
 
 .insight-num {
-  flex: none;
-  width: 56px;
-  height: 56px;
-  border-radius: 16px;
-  display: grid;
-  place-items: center;
-  background: var(--accent-soft);
+  font-variant-numeric: tabular-nums;
   color: var(--accent-strong);
-  font-size: 1.35rem;
-  font-weight: 800;
 }
 
 .insight.warn .insight-num {
-  background: var(--warn-soft);
   color: var(--warn);
-}
-
-.insight p {
-  margin: 0;
 }
 
 /* Welkomststappen */
@@ -789,9 +816,10 @@ textarea:focus {
   list-style: none;
   padding: 0;
   margin: 24px 0 0;
-  display: grid;
-  gap: 10px;
   text-align: left;
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: 0 1px 0 var(--border);
 }
 
 .features li {
@@ -799,9 +827,10 @@ textarea:focus {
   gap: 14px;
   align-items: center;
   padding: 14px 16px;
-  border-radius: var(--radius-md);
-  background: var(--surface);
-  box-shadow: var(--shadow-sm);
+}
+
+.features li + li {
+  border-top: 1px solid var(--border);
 }
 
 .features .icon {

@@ -95,7 +95,7 @@ export function renderProfileView(container, { store, wizard = false }) {
     tags.replaceChildren(
       ...(insight.dislikeHits.length
         ? insight.dislikeHits.map(({ word, count }) =>
-            h('span', { class: `chip ${count > 25 ? 'chip-warn' : 'chip-ok'}` }, `${word} · ${count === 0 ? 'zit in geen recept' : `${count} recepten minder`}`),
+            h('span', { class: `chip ${count > 25 ? 'chip-warn' : 'chip-ok'}` }, `${word}: ${count === 0 ? 'zit in geen recept' : `${count} recepten minder`}`),
           )
         : [h('span', { class: 'hint' }, 'Nog niets ingevuld.')]),
     );
@@ -264,18 +264,12 @@ function template({ wizard, persistent }) {
     : `<div class="banner banner-warn" role="alert">${iconMarkup('alert')}<div class="banner-body"><p>Je browser staat opslaan niet toe (bijvoorbeeld in privémodus). Je profiel wordt niet onthouden als je de app sluit.</p></div></div>`;
 
   const insightCard = `
-    <div class="card insight" aria-live="polite">
-      <div class="insight-num">–</div>
-      <p class="insight-text"></p>
-    </div>`;
+    <p class="insight" aria-live="polite"><strong class="insight-num">–</strong> <span class="insight-text"></span></p>`;
 
   const sections = [
     // 1. Huishouden
-    `<div class="card">
-       ${STEPPERS.slice(0, 2).map(stepper).join('')}
-     </div>
-     <div class="card">
-       ${stepper(STEPPERS[2])}
+    `<div class="card sheet">
+       ${STEPPERS.map(stepper).join('')}
        <label class="row-between field">
          <span><span class="label">Ontbijt en lunch ook op de lijst</span>
          <span class="hint" style="margin:0">Brood, beleg, zuivel en fruit per persoon.</span></span>
@@ -283,45 +277,49 @@ function template({ wizard, persistent }) {
        </label>
      </div>`,
     // 2. Eten
-    `<div class="card">
-       <fieldset class="field">
-         <legend class="label">Dieet</legend>
-         <div class="pills">${DIETS.map((d) => pill('radio', 'diet', d.id, d.label)).join('')}</div>
-         <p id="pf-halal-hint" class="hint" style="margin:10px 0 0" hidden>Weekmand kiest recepten zonder varkensvlees en alcohol. Of vlees halal is, staat op het etiket.</p>
-       </fieldset>
-     </div>
-     <div class="card">
-       <fieldset class="field">
-         <legend class="label">Allergieën en intoleranties</legend>
-         <div class="pills">${ALLERGENS.map((a) => pill('checkbox', 'allergens', a.id, a.label)).join('')}</div>
-       </fieldset>
-       <div class="banner banner-warn" style="margin:0">${iconMarkup('alert')}<div class="banner-body"><p><strong>Controleer altijd het etiket.</strong> Weekmand filtert op de ingrediënten van zijn recepten, maar productdata kan onvolledig zijn en producten kunnen sporen bevatten.</p></div></div>
-     </div>
-     <div class="card">
-       <label class="label" for="pf-dislikes">Dit lust ik niet</label>
-       <span class="hint" id="pf-dislikes-hint">Scheid met komma's. Ook groepen werken, zoals "vis" of "vlees".</span>
-       <textarea id="pf-dislikes" name="dislikes" rows="2" autocomplete="off" placeholder="bijv. champignons, koriander" aria-describedby="pf-dislikes-hint"></textarea>
-       <div id="pf-dislike-tags" class="tags" aria-live="polite"></div>
+    `<div class="card sheet">
+       <div>
+         <fieldset class="field">
+           <legend class="label">Dieet</legend>
+           <div class="pills">${DIETS.map((d) => pill('radio', 'diet', d.id, d.label)).join('')}</div>
+           <p id="pf-halal-hint" class="hint" style="margin:10px 0 0" hidden>Weekmand kiest recepten zonder varkensvlees en alcohol. Of vlees halal is, staat op het etiket.</p>
+         </fieldset>
+       </div>
+       <div>
+         <fieldset class="field">
+           <legend class="label">Allergieën en intoleranties</legend>
+           <div class="pills">${ALLERGENS.map((a) => pill('checkbox', 'allergens', a.id, a.label)).join('')}</div>
+         </fieldset>
+         <div class="banner banner-warn" style="margin:0">${iconMarkup('alert')}<div class="banner-body"><p><strong>Controleer altijd het etiket.</strong> Weekmand filtert op de ingrediënten van zijn recepten, maar productdata kan onvolledig zijn en producten kunnen sporen bevatten.</p></div></div>
+       </div>
+       <div>
+         <label class="label" for="pf-dislikes">Dit lust ik niet</label>
+         <span class="hint" id="pf-dislikes-hint">Scheid met komma's. Ook groepen werken, zoals "vis" of "vlees".</span>
+         <textarea id="pf-dislikes" name="dislikes" rows="2" autocomplete="off" placeholder="bijv. champignons, koriander" aria-describedby="pf-dislikes-hint"></textarea>
+         <div id="pf-dislike-tags" class="tags" aria-live="polite"></div>
+       </div>
      </div>`,
     // 3. Smaak
-    `<div class="card">
-       <fieldset class="field">
-         <legend class="label">Maximale kooktijd op doordeweekse dagen</legend>
-         <span class="hint">In het weekend mag het langer duren.</span>
-         <div class="pills">${COOKING_TIME_OPTIONS.map((m) => pill('radio', 'maxCookingTimeWeekday', m ?? 'none', m ? `${m} min` : 'Geen limiet', `<small data-count-for="${m}"></small>`)).join('')}</div>
-       </fieldset>
-     </div>
-     <div class="card">
-       <fieldset class="field">
-         <legend class="label">Favoriete keukens</legend>
-         <span class="hint">Deze keukens krijgen voorrang. Niets kiezen = geen voorkeur.</span>
-         <div class="pills">${CUISINES.map((c) => pill('checkbox', 'favoriteCuisines', c.id, c.label)).join('')}</div>
-       </fieldset>
-     </div>
-     <div class="card">
-       <span class="label">Wat vind je belangrijk?</span>
-       <span class="hint">Weekmand weegt dit mee bij het kiezen van gerechten.</span>
-       ${PRIORITIES.map(slider).join('')}
+    `<div class="card sheet">
+       <div>
+         <fieldset class="field">
+           <legend class="label">Maximale kooktijd op doordeweekse dagen</legend>
+           <span class="hint">In het weekend mag het langer duren.</span>
+           <div class="pills">${COOKING_TIME_OPTIONS.map((m) => pill('radio', 'maxCookingTimeWeekday', m ?? 'none', m ? `${m} min` : 'Geen limiet', `<small data-count-for="${m}"></small>`)).join('')}</div>
+         </fieldset>
+       </div>
+       <div>
+         <fieldset class="field">
+           <legend class="label">Favoriete keukens</legend>
+           <span class="hint">Deze keukens krijgen voorrang. Kies je er geen, dan heb je geen voorkeur.</span>
+           <div class="pills">${CUISINES.map((c) => pill('checkbox', 'favoriteCuisines', c.id, c.label)).join('')}</div>
+         </fieldset>
+       </div>
+       <div>
+         <span class="label">Wat vind je belangrijk?</span>
+         <span class="hint">Weekmand weegt dit mee bij het kiezen van gerechten.</span>
+         ${PRIORITIES.map(slider).join('')}
+       </div>
      </div>`,
     // 4. Budget
     `<div class="card">
@@ -375,14 +373,14 @@ function template({ wizard, persistent }) {
 
 function stepper({ name, label, limits, hint }) {
   return `
-    <div class="field row-between">
-      <span><label class="label" for="pf-${name}" style="margin:0">${label}</label>
-      ${hint ? `<span class="hint" style="margin:0">${hint}</span>` : ''}</span>
+    <div class="field stepper-field">
+      <label class="label" for="pf-${name}">${label}</label>
       <span class="stepper">
         <button type="button" data-step="-1" data-for="${name}" aria-label="${label}: één minder">${iconMarkup('minus', 18)}</button>
-        <input id="pf-${name}" name="${name}" type="number" inputmode="numeric" min="${limits.min}" max="${limits.max}" step="1" />
+        <input id="pf-${name}" name="${name}" type="number" inputmode="numeric" min="${limits.min}" max="${limits.max}" step="1"${hint ? ` aria-describedby="pf-${name}-hint"` : ''} />
         <button type="button" data-step="1" data-for="${name}" aria-label="${label}: één meer">${iconMarkup('plus', 18)}</button>
       </span>
+      ${hint ? `<span class="hint" id="pf-${name}-hint">${hint}</span>` : ''}
     </div>`;
 }
 
