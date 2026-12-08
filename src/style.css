@@ -19,6 +19,7 @@
   --warn-soft: #fbefd6;
   --danger: #b42318;
   --danger-soft: #fdeceb;
+  --toast-action: #8fd9ae; /* knop in de donkere melding */
   --border: #e1e6e0;
   --shadow-sm: 0 1px 2px rgba(20, 34, 26, 0.06);
   --shadow: 0 1px 2px rgba(20, 34, 26, 0.05), 0 8px 24px -6px rgba(20, 34, 26, 0.1);
@@ -51,6 +52,7 @@
     --warn-soft: #33270f;
     --danger: #ff8f84;
     --danger-soft: #3a1714;
+    --toast-action: #1c6b44; /* knop in de lichte melding */
     --border: #26302a;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
     --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px -6px rgba(0, 0, 0, 0.5);
@@ -1512,11 +1514,14 @@ dialog.sheet::backdrop {
 
 .toast {
   position: fixed;
-  left: 50%;
+  left: 0;
+  right: 0;
   bottom: calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 14px);
   z-index: 40;
+  width: max-content;
   max-width: calc(100% - 32px);
-  transform: translate(-50%, 12px);
+  margin-inline: auto; /* centreren zonder left: 50%, zodat de melding de volle breedte mag gebruiken */
+  transform: translateY(12px);
   padding: 11px 18px;
   border-radius: 999px;
   background: var(--text);
@@ -1531,7 +1536,39 @@ dialog.sheet::backdrop {
 
 .toast.visible {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
+}
+
+/* Onzichtbaar = ook niet meer te bereiken met Tab of een schermlezer (na de fade). */
+.toast:not(.visible) {
+  visibility: hidden;
+  transition: opacity 0.22s, transform 0.3s var(--ease), visibility 0s 0.3s;
+}
+
+.toast.has-action {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 4px 4px 4px 18px;
+  pointer-events: auto;
+}
+
+.toast-action {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--toast-action);
+  font: inherit;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.toast-action:hover {
+  background: color-mix(in srgb, var(--bg) 14%, transparent);
 }
 
 body[data-route='welkom'] .toast {
@@ -2159,7 +2196,7 @@ body[data-route='welkom'] .tabbar {
 
 /* Bevindingen web-design-guidelines */
 html {
-  scroll-padding-top: calc(env(safe-area-inset-top) + 72px); /* focus niet onder de plakkende kop */
+  scroll-padding-top: calc(env(safe-area-inset-top) + var(--appbar-h) + 16px); /* focus niet onder de plakkende kop */
   scroll-padding-bottom: calc(var(--tabbar-h) + 120px); /* focus niet onder de kassastrook */
 }
 

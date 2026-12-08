@@ -30,18 +30,47 @@ export function setContent(el, ...children) {
 
 let toastTimer = null;
 
-/** Korte melding onderin het scherm ("Opgeslagen"). */
-export function toast(text) {
+/**
+ * Korte melding onderin het scherm ("Opgeslagen").
+ * Met `action` ({ label, onClick }) krijgt de melding een knop, bijvoorbeeld "Ongedaan maken".
+ * Zo'n melding blijft langer staan, en blijft staan zolang je er met muis of toetsenbord op zit.
+ */
+export function toast(text, action = null) {
   let el = document.querySelector('.toast');
   if (!el) {
     el = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
     document.body.append(el);
     window.addEventListener('hashchange', () => el.classList.remove('visible')); // niet over het volgende scherm
+    const hold = () => clearTimeout(toastTimer);
+    const release = () => {
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('visible'), 2500);
+    };
+    el.addEventListener('pointerenter', hold);
+    el.addEventListener('focusin', hold);
+    el.addEventListener('pointerleave', release);
+    el.addEventListener('focusout', release);
   }
-  el.textContent = text;
+  el.replaceChildren(
+    h('span', {}, text),
+    action &&
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'toast-action',
+          onclick: () => {
+            el.classList.remove('visible');
+            action.onClick();
+          },
+        },
+        action.label,
+      ),
+  );
+  el.classList.toggle('has-action', Boolean(action));
   el.classList.add('visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('visible'), 2000);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), action ? 6000 : 2000);
 }
 
 /**

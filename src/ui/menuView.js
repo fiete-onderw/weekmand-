@@ -2,7 +2,7 @@
 import { h, setContent, toast, skeleton, openSheet, pageHead, banner, receipt } from './dom.js';
 import { icon, MAIN_EMOJI } from './icons.js';
 import { loadPlanningData } from '../state.js';
-import { planWeek, replaceDay, explainMenu, pickForDay, DAY_NAMES } from '../planner/planner.js';
+import { planNewWeek, replaceDay, explainMenu, pickForDay, DAY_NAMES } from '../planner/planner.js';
 import { missingFields } from '../profile.js';
 import { CUISINES } from '../data/constants.js';
 import { euro, formatAmount } from '../format.js';
@@ -47,17 +47,29 @@ export function renderMenuView(container, { store }) {
     if (changed) data.state.setMenu(menu);
   }
 
-  function save(menu, message) {
+  /** Slaat het menu op. Met `previous` krijgt de melding "Ongedaan maken": dan komt dat menu terug. */
+  function save(menu, message, previous = null) {
     data.state.setMenu(menu);
-    if (message) toast(message);
+    if (message) {
+      const undo = previous && {
+        label: 'Ongedaan maken',
+        onClick: () => {
+          data.state.setMenu(previous);
+          render();
+          toast('Je vorige menu staat weer klaar');
+        },
+      };
+      toast(message, undo);
+    }
     render();
   }
 
   function newMenu(announce = true) {
     const previous = getMenu();
-    const keep = previous ? { days: previous.days.map((d) => ({ ...d, recipeId: d.locked ? d.recipeId : null })) } : null;
-    const menu = planWeek(data.ctx, { seed: Date.now() % 2147483647, previous: keep, costFn: data.costFn });
-    save(menu, announce ? 'Nieuw weekmenu gemaakt' : null);
+    const { menu, changed } = planNewWeek(data.ctx, { previous, costFn: data.costFn });
+    if (!announce) return save(menu, null);
+    if (!changed) return toast('Weekmand vond geen ander menu: alle dagen staan vast, of je profiel laat weinig keus.');
+    save(menu, 'Nieuw weekmenu gemaakt', previous);
   }
 
   function updateDay(i, changes, message) {
@@ -67,7 +79,7 @@ export function renderMenuView(container, { store }) {
   }
 
   function swap(i, reopen = false) {
-    save(replaceDay(getMenu(), i, data.ctx), `${DAY_NAMES[i]}: ander gerecht`);
+    save(replaceDay(getMenu(), i, data.ctx), `${DAY_NAMES[i]}: ander gerecht`, getMenu());
     if (reopen) openRecipe(i);
   }
 

@@ -272,10 +272,10 @@ export function renderListView(container, { store }) {
       error.textContent = '';
       input.removeAttribute('aria-invalid');
     });
-    const finish = (overrides, message) => {
+    const finish = (overrides, message, undo = null) => {
       state.setOverrides(overrides);
       close();
-      toast(message);
+      toast(message, undo);
       load();
     };
     const save = (e) => {
@@ -310,7 +310,18 @@ export function renderListView(container, { store }) {
           'div',
           { class: 'stack' },
           h('button', { type: 'submit', class: 'btn btn-primary btn-lg btn-block' }, 'Prijs opslaan'),
-          o?.ownPrice && h('button', { type: 'button', class: 'btn btn-tonal btn-block', onclick: () => finish(clearOwnPrice(state.getOverrides(), item.ingId), 'Winkelprijs staat weer op je lijst') }, 'Terug naar winkelprijs'),
+          o?.ownPrice && h('button', { type: 'button', class: 'btn btn-tonal btn-block', onclick: () => {
+                const before = state.getOverrides();
+                finish(clearOwnPrice(before, item.ingId), 'Winkelprijs staat weer op je lijst', {
+                  label: 'Ongedaan maken',
+                  onClick: () => {
+                    state.setOverrides(before);
+                    toast('Jouw prijs staat er weer');
+                    load();
+                  },
+                });
+              },
+            }, 'Terug naar winkelprijs'),
         ),
         h('p', { class: 'muted small' }, 'Jouw prijs blijft alleen op dit toestel. Er wordt niets verstuurd.'),
       ),
