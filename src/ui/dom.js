@@ -121,7 +121,7 @@ export function receipt({ label, total, budget, bar, note }) {
     h(
       'div',
       { class: 'receipt-row' },
-      h('span', { class: 'receipt-bar', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round(Math.min(1, Math.max(0, bar)) * 100)}%` })),
+      h('span', { class: 'receipt-bar', 'aria-hidden': 'true' }, h('span', { style: `transform:scaleX(${Math.min(1, Math.max(0, bar)).toFixed(3)})` })),
       h('span', { class: 'receipt-count' }, note),
     ),
   );

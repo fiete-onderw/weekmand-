@@ -166,16 +166,13 @@ export function renderMenuView(container, { store }) {
 
     return h(
       'article',
-      {
-        class: `week-row${day.locked ? ' locked' : ''}`,
-        tabindex: 0,
-        role: 'button',
-        'aria-label': `${name}: ${r.name}${day.locked ? ', vastgezet' : ''}. Tik voor recept en opties.`,
-        onclick: () => openRecipe(i),
-        onkeydown: (e) => (e.key === 'Enter' || e.key === ' ') && (e.preventDefault(), openRecipe(i)),
-      },
+      { class: `week-row${day.locked ? ' locked' : ''}` },
       dayCol(MAIN_EMOJI[r.main] ?? '🍽️'),
-      h('p', { class: 'week-name dish-name' }, r.name),
+      h(
+        'button',
+        { type: 'button', class: 'week-name week-open dish-name', 'aria-label': `${name}: ${r.name}${day.locked ? ', vastgezet' : ''}`, onclick: () => openRecipe(i) },
+        r.name,
+      ),
       day.locked
         ? h('span', { class: 'week-lock', title: 'Vastgezet', 'aria-hidden': 'true' }, icon('lock', 18))
         : h(

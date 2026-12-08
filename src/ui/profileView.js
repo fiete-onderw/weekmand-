@@ -128,7 +128,7 @@ export function renderProfileView(container, { store, wizard = false }) {
       view.querySelector('.wizard-title').textContent = meta.title;
       view.querySelector('.wizard-sub').textContent = meta.sub;
       view.querySelector('.wizard-count').textContent = `Stap ${n} van ${STEPS.length}`;
-      view.querySelector('.wizard-progress .bar span').style.width = `${(n / STEPS.length) * 100}%`;
+      view.querySelector('.wizard-progress .bar span').style.transform = `scaleX(${n / STEPS.length})`;
     }
     const back = view.querySelector('#wz-back');
     const next = view.querySelector('#wz-next');

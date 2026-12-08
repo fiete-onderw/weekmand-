@@ -577,6 +577,11 @@ legend {
   outline: none;
 }
 
+/* De invoer zelf heeft geen rand; de hele stepper toont dan de focus. */
+.stepper:has(input:focus) {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
 /* Keuzepillen */
 .pills {
   display: flex;
@@ -860,7 +865,9 @@ textarea:focus {
   height: 100%;
   background: var(--accent);
   border-radius: inherit;
-  transition: width 0.35s var(--ease);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 0.35s var(--ease);
 }
 
 .wizard-foot {
@@ -1164,21 +1171,6 @@ textarea:focus {
   background: var(--surface);
   color: var(--text);
   box-shadow: var(--shadow-sm);
-}
-
-.progress-bar {
-  height: 6px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  overflow: hidden;
-}
-
-.progress-bar span {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  border-radius: inherit;
-  transition: width 0.4s var(--ease);
 }
 
 .group {
@@ -1622,6 +1614,7 @@ body[data-route='welkom'] .tabbar {
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
 }
@@ -2069,7 +2062,8 @@ body[data-route='welkom'] .tabbar {
   height: 100%;
   background: var(--accent);
   border-radius: inherit;
-  transition: width 0.4s var(--ease);
+  transform-origin: left center;
+  transition: transform 0.4s var(--ease);
 }
 
 /* Paneel: kies een product */
@@ -2165,6 +2159,7 @@ body[data-route='welkom'] .tabbar {
 
 /* Bevindingen web-design-guidelines */
 html {
+  scroll-padding-top: calc(env(safe-area-inset-top) + 72px); /* focus niet onder de plakkende kop */
   scroll-padding-bottom: calc(var(--tabbar-h) + 120px); /* focus niet onder de kassastrook */
 }
 
@@ -2193,6 +2188,15 @@ summary {
 
   .btn-primary:hover:not(:disabled) {
     background-color: var(--accent-strong);
+  }
+
+  .week-row:not(.skipped):hover,
+  .store:hover:not(:disabled):not(.selected) {
+    background-color: color-mix(in srgb, var(--accent) 5%, var(--surface));
+  }
+
+  .pill > span:hover {
+    filter: brightness(0.96);
   }
 }
 
@@ -2239,8 +2243,45 @@ summary {
   border-top: 1px solid var(--border);
 }
 
-.week-row:focus-visible {
+.week {
+  overflow: hidden; /* hover-achtergrond volgt de ronde hoeken */
+}
+
+.week-row {
+  position: relative;
+}
+
+/* Het gerecht is een echte knop; zijn ::after maakt de hele regel klikbaar. */
+.week-open {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-family: inherit; /* gewicht en grootte komen van .dish-name */
+  text-align: left;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.week-open::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.week-open:focus-visible {
+  outline: none;
+}
+
+.week-open:focus-visible::after {
+  outline: 3px solid color-mix(in srgb, var(--accent) 55%, transparent);
   outline-offset: -3px;
+}
+
+/* De wisselknop ligt boven het klikvlak van de regel. */
+.week-swap {
+  position: relative;
+  z-index: 1;
 }
 
 .week-day {
