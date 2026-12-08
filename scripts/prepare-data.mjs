@@ -8,12 +8,13 @@
 // wanneer de prijzen voor het laatst veranderden. Zonder vorige data gebruiken we
 // scripts/freshness-seed.json (uitgezocht in fase 0, zie docs/fase-0-data-onderzoek.md).
 
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { chainHash, decideLastChanged, chainProducts, fallbackPrices, displayName } from './prepare-lib.mjs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { chainHash, decideLastChanged, chainProducts, fallbackPrices, displayName, pickNewest, previousCheckjebon } from './prepare-lib.mjs';
 
 const SOURCE_URL = 'https://raw.githubusercontent.com/supermarkt/checkjebon/main/data/supermarkets.json';
 const CHECKJEBON = { name: 'Checkjebon', url: 'https://github.com/supermarkt/checkjebon' };
 const OUT_DIR = new URL('../public/data/', import.meta.url);
+const SCRAPED_DIR = new URL('../scraped/', import.meta.url); // uitvoer van scripts/scrapers/run.mjs
 const read = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'));
 
 async function fetchJson(url) {
@@ -40,11 +41,13 @@ async function main() {
   }
 
   mkdirSync(new URL('chains/', OUT_DIR), { recursive: true });
+  mkdirSync(new URL('scraped/', OUT_DIR), { recursive: true });
   const chainsMeta = [];
   const chainFiles = [];
+  const scrapeStats = { ...(prevMeta?.scrape ?? {}) };
 
   for (const chain of source) {
-    const previous = prevMeta?.chains.find((c) => c.id === chain.n) ?? seed[chain.n] ?? null;
+    const previous = previousCheckjebon(prevMeta?.chains.find((c) => c.id === chain.n)) ?? seed[chain.n] ?? null;
     let file = {
       id: chain.n,
       name: displayName(chain),
@@ -74,11 +77,27 @@ async function main() {
       }
     }
 
+    // Checkjebon-versheid apart bewaren: die is nodig om morgen te zien of Checkjebon veranderde.
+    entry.checkjebon = { hash: entry.hash, lastChanged: entry.lastChanged };
+
+    // Eigen scraper: per keten de bron met de nieuwste prijsdatum kiezen.
+    const todayFile = new URL(`${chain.n}.json`, SCRAPED_DIR);
+    const todayScrape = existsSync(todayFile) ? { kind: 'scraper', ...JSON.parse(readFileSync(todayFile, 'utf8')) } : null;
+    const prevScrape = !todayScrape && prevBase && prevMeta?.scrape?.[chain.n] ? await fetchJson(`${prevBase}scraped/${chain.n}.json`).catch(() => null) : null;
+    const chosen = pickNewest([todayScrape, prevScrape && { kind: 'scraper', ...prevScrape }, { kind: 'checkjebon', date: entry.lastChanged, products: chain.d }]);
+    if (todayScrape) scrapeStats[chain.n] = { count: todayScrape.products.length, date: todayScrape.date };
+    if (chosen && chosen.kind === 'scraper') {
+      file = { ...file, source: chosen.source, products: chainProducts(ingredients, chosen.products) };
+      entry = { ...entry, source: chosen.source, lastChanged: chosen.date, productCount: chosen.products.length };
+      const { kind, ...publish } = chosen;
+      writeFileSync(new URL(`scraped/${chain.n}.json`, OUT_DIR), JSON.stringify(publish)); // zo blijft hij morgen beschikbaar
+    }
+
     file.lastChanged = entry.lastChanged;
     writeFileSync(new URL(`chains/${chain.n}.json`, OUT_DIR), JSON.stringify(file));
     chainsMeta.push(entry);
     chainFiles.push(file);
-    console.log(`${chain.n.padEnd(10)} ${String(entry.productCount).padStart(6)} producten, ${Object.keys(file.products).length} ingrediënten gevonden, prijzen van ${entry.lastChanged ?? 'onbekend'}`);
+    console.log(`${chain.n.padEnd(10)} ${String(entry.productCount).padStart(6)} producten, ${Object.keys(file.products).length} ingrediënten gevonden, prijzen van ${entry.lastChanged ?? 'onbekend'} (bron: ${entry.source.name})`);
   }
 
   const meta = {
@@ -86,6 +105,7 @@ async function main() {
     source: { name: 'Checkjebon', url: 'https://github.com/supermarkt/checkjebon', license: 'MIT' },
     chains: chainsMeta.sort((a, b) => a.name.localeCompare(b.name, 'nl')),
     fallback: fallbackPrices(ingredients, chainFiles),
+    scrape: scrapeStats, // per keten: aantal producten en datum van de laatste geslaagde scraperrun
   };
   writeFileSync(new URL('meta.json', OUT_DIR), JSON.stringify(meta));
   console.log(`Klaar: ${chainsMeta.length} ketens, schatting voor ${Object.keys(meta.fallback).length} ingrediënten.`);

@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { parseSize, toIngredientUnits, normalizeName, nameMatches, findCandidates } from '../src/matching/match.js';
 import { chainForTags, groupStores, buildQuery, geocode, findNearby, permissionHelp, NearbyError } from '../src/stores/nearby.js';
-import { decideLastChanged, fallbackPrices, displayName, chainHash } from '../scripts/prepare-lib.mjs';
+import { decideLastChanged, fallbackPrices, displayName, chainHash, pickNewest, previousCheckjebon } from '../scripts/prepare-lib.mjs';
 import { formatAmount, freshness } from '../src/format.js';
 import { normalizeProfile } from '../src/profile.js';
 
@@ -140,6 +140,25 @@ describe('dataverwerking', () => {
   it('schatting = mediaan van de goedkoopste prijs per keten', () => {
     const file = (p) => ({ products: { rijst: [{ a: 1000, p, c: 2 }] } });
     expect(fallbackPrices([{ id: 'rijst' }], [file(1), file(2), file(3)]).rijst).toBeCloseTo(0.002);
+  });
+
+  it('kiest per keten de bron met de nieuwste prijsdatum', () => {
+    const p = [{ n: 'x', l: 'x', p: 1, s: '' }];
+    const cj = { kind: 'checkjebon', date: '2025-11-13', products: p };
+    const today = { kind: 'scraper', date: '2026-12-08', products: p };
+    const earlier = { kind: 'scraper', date: '2026-12-01', products: p };
+    expect(pickNewest([today, earlier, cj])).toBe(today);
+    expect(pickNewest([null, earlier, cj])).toBe(earlier);
+    expect(pickNewest([null, null, { ...cj, date: null }])).toMatchObject({ kind: 'checkjebon' });
+    expect(pickNewest([{ ...today, products: [] }, cj])).toBe(cj); // lege scraperrun telt niet
+    const fresh = { kind: 'checkjebon', date: '2026-12-08', products: p };
+    expect(pickNewest([{ ...today }, fresh])).toMatchObject({ kind: 'scraper' }); // gelijk: eerste wint
+  });
+
+  it('leest de Checkjebon-versheid uit oud en nieuw formaat', () => {
+    expect(previousCheckjebon({ hash: 'a', lastChanged: '2025-01-01' })).toEqual({ hash: 'a', lastChanged: '2025-01-01' });
+    expect(previousCheckjebon({ hash: 'b', lastChanged: '2026-12-08', checkjebon: { hash: 'a', lastChanged: '2025-01-01' } })).toEqual({ hash: 'a', lastChanged: '2025-01-01' });
+    expect(previousCheckjebon(undefined)).toBeNull();
   });
 
   it('maakt nette ketennamen', () => {
