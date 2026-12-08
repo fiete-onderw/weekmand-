@@ -1,0 +1,13 @@
+# Voorbeeld (zelf gemaakt) met de lastige gevallen
+User-agent: Googlebot
+Disallow: /
+
+User-agent: *
+Disallow: /zoeken
+Disallow: /mijn/
+Disallow: /*?sort=
+Allow: /producten/
+Disallow: /producten/intern/
+Crawl-delay: 3
+
+Sitemap: https://www.example.nl/sitemap.xml

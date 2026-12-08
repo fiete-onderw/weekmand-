@@ -1,0 +1,197 @@
+// Start de prijs-scrapers. Draait alleen in GitHub Actions bij het dagelijkse schema of handmatig.
+//
+//   node scripts/scrapers/run.mjs                 alle ingeschakelde ketens, volledige run
+//   node scripts/scrapers/run.mjs --verken        alleen robots.txt, voorwaarden en 3 productpagina's per keten
+//   node scripts/scrapers/run.mjs --ketens=ah,dirk
+//
+// Werkwijze (zie .claude/skills/verantwoord-scrapen):
+// - We zoeken niet op de site, maar verversen alleen bekende productpagina's die bij onze
+//   ingrediënten horen (links uit Checkjebon). Zo blijft het aantal verzoeken klein.
+// - Uitvoer in Checkjebon-formaat { n, l, p, s } in scraped/<keten>.json, plus scraped/rapport.md.
+// - Lukt een keten niet, dan schrijven we niets voor die keten: de vorige data blijft staan.
+
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { SOURCES, ORDER, MAX_PRODUCT_REQUESTS, PRODUCTS_PER_INGREDIENT } from './config.mjs';
+import { parseRobots, isAllowed, createPoliteClient, validPrice, enoughProducts, suspiciousChange } from './lib.mjs';
+import { findCandidates } from '../../src/matching/match.js';
+
+const CHECKJEBON_URL = 'https://raw.githubusercontent.com/supermarkt/checkjebon/main/data/supermarkets.json';
+const OUT = new URL('../../scraped/', import.meta.url);
+const RAW_PER_CHAIN = 5;
+const args = process.argv.slice(2);
+const explore = args.includes('--verken');
+const only = (args.find((a) => a.startsWith('--ketens=')) ?? '').slice(9).split(',').filter(Boolean);
+
+const modules = Object.fromEntries(
+  await Promise.all(ORDER.map(async (id) => [id, (await import(`./${id}.mjs`)).default])),
+);
+
+async function fetchJson(url) {
+  try {
+    const res = await fetch(url);
+    return res.ok ? await res.json() : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Bekende productlinks voor onze ingrediënten, de beste per ingrediënt eerst. */
+export function targetsFor(chainProducts, ingredients, perIngredient = PRODUCTS_PER_INGREDIENT) {
+  const ranked = ingredients.map((ing) => findCandidates(ing, chainProducts, { limit: perIngredient }));
+  const seen = new Set();
+  const out = [];
+  for (let rank = 0; rank < perIngredient; rank++) {
+    for (const cands of ranked) {
+      const c = cands[rank];
+      if (c && c.l && !seen.has(c.l)) {
+        seen.add(c.l);
+        out.push(c);
+      }
+    }
+  }
+  return out;
+}
+
+/** Zinnen uit de voorwaarden die iets zeggen over geautomatiseerd verzamelen. */
+function termsSentences(html) {
+  const text = String(html).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+  const re = /scrap|robot|spider|crawler|geautomatiseerd|automatisch|data ?mining|systematisch|databank|database|verveelvoudig|kopi[eë]ren|hergebruik/i;
+  return text.split(/(?<=[.!?])\s+/).filter((s) => re.test(s)).slice(0, 8).map((s) => s.slice(0, 400));
+}
+
+async function main() {
+  mkdirSync(new URL('raw/', OUT), { recursive: true });
+  const checkjebon = await fetchJson(CHECKJEBON_URL);
+  if (!checkjebon) throw new Error('Checkjebon-data niet op te halen; zonder bekende links kunnen we niets verversen.');
+  const ingredients = JSON.parse(readFileSync(new URL('../../src/data/ingredients.json', import.meta.url), 'utf8'));
+  const prevBase = process.env.PREV_DATA_URL ?? null;
+  const prevMeta = prevBase ? await fetchJson(prevBase + 'meta.json') : null;
+  const today = new Date().toISOString().slice(0, 10);
+  const report = [];
+
+  for (const id of ORDER) {
+    const source = SOURCES[id];
+    if (!source.enabled || (only.length && !only.includes(id))) continue;
+    const started = Date.now();
+    const entry = { id, name: source.name, status: 'bezig', requests: 0, products: 0, notFound: 0, robotsSkipped: 0, parseFailed: 0, suspicious: [], notes: [] };
+    report.push(entry);
+    const rawDir = new URL(`raw/${id}/`, OUT);
+    mkdirSync(rawDir, { recursive: true });
+    const client = createPoliteClient({ maxRequests: explore ? 6 : MAX_PRODUCT_REQUESTS });
+    const finish = (status) => {
+      entry.status = status;
+      entry.requests = client.state.requests;
+      entry.notFound = client.state.notFound;
+      entry.stopped = client.state.stopped;
+      entry.seconds = Math.round((Date.now() - started) / 1000);
+    };
+
+    // 1. robots.txt bij elke run (regel 3). Niet op te halen = keten overslaan.
+    const robotsRes = await client.get(`${source.origin}/robots.txt`, { countTowardsLimit: false });
+    if (robotsRes.status !== 200) {
+      entry.notes.push(`robots.txt niet op te halen (${robotsRes.blocked ?? robotsRes.error ?? `HTTP ${robotsRes.status}`})`);
+      finish('overgeslagen');
+      continue;
+    }
+    writeFileSync(new URL('robots.txt', rawDir), robotsRes.body);
+    const robots = parseRobots(robotsRes.body);
+    if (robots.crawlDelay) entry.notes.push(`Crawl-delay ${robots.crawlDelay}s gevonden`);
+    const productPath = new URL(source.productBase).pathname;
+    entry.notes.push(`robots.txt: productpagina's (${productPath}…) ${isAllowed(robots, productPath + 'test') ? 'toegestaan' : 'NIET toegestaan'}`);
+
+    const chain = checkjebon.find((c) => c.n === id);
+    const targets = chain ? targetsFor(chain.d, ingredients) : [];
+    const prevPrices = new Map((chain?.d ?? []).map((p) => [p.l, p.p]));
+
+    if (explore) {
+      // 2a. Voorwaarden zoeken via links op de homepage (alleen als robots.txt het toestaat).
+      if (isAllowed(robots, '/')) {
+        const home = await client.get(source.origin + '/');
+        const links = [...String(home.body ?? '').matchAll(/href=["']([^"'#]*(?:voorwaarden|disclaimer|gebruiksvoorwaarden)[^"'#]*)["']/gi)].map((m) => new URL(m[1], source.origin).href);
+        entry.termsLinks = [...new Set(links)].slice(0, 4);
+        for (const [i, link] of entry.termsLinks.slice(0, 2).entries()) {
+          if (!isAllowed(robots, new URL(link).pathname)) continue;
+          const t = await client.get(link);
+          if (t.body) writeFileSync(new URL(`voorwaarden-${i}.html`, rawDir), t.body);
+          entry[`voorwaarden ${link}`] = termsSentences(t.body ?? '');
+        }
+      }
+      // 2b. Drie productpagina's als voorbeeld.
+      for (const [i, t] of targets.slice(0, 3).entries()) {
+        const url = source.productBase + t.l;
+        if (!isAllowed(robots, new URL(url).pathname)) {
+          entry.robotsSkipped++;
+          continue;
+        }
+        const res = await client.get(url);
+        if (res.body) writeFileSync(new URL(`product-${i}.html`, rawDir), res.body);
+        const parsed = res.status === 200 ? modules[id].parse(res.body) : null;
+        entry.notes.push(`product ${i}: HTTP ${res.status ?? res.error} ${parsed ? `prijs ${parsed.price} via ${parsed.via}` : 'geen prijs gevonden'} (${res.body?.length ?? 0} tekens, json-ld: ${/application\/ld\+json/i.test(res.body ?? '')})`);
+      }
+      finish(client.state.stopped ? 'gestopt' : 'verkend');
+      continue;
+    }
+
+    // 3. Volledige run: bekende productpagina's verversen.
+    const products = [];
+    let rawSaved = 0;
+    for (const t of targets) {
+      const url = source.productBase + t.l;
+      if (!isAllowed(robots, new URL(url).pathname)) {
+        entry.robotsSkipped++;
+        continue;
+      }
+      const res = await client.get(url);
+      if (res.skipped || client.state.stopped?.startsWith('weerstand')) break;
+      if (res.status !== 200) continue;
+      const parsed = modules[id].parse(res.body);
+      if (rawSaved < RAW_PER_CHAIN || (!parsed && rawSaved < RAW_PER_CHAIN * 2)) {
+        writeFileSync(new URL(`product-${rawSaved}.html`, rawDir), res.body);
+        rawSaved++;
+      }
+      if (!parsed || !validPrice(parsed.price)) {
+        entry.parseFailed++;
+        continue;
+      }
+      if (suspiciousChange(parsed.price, prevPrices.get(t.l))) entry.suspicious.push(`${t.n}: was ${prevPrices.get(t.l)}, nu ${parsed.price}`);
+      products.push({ n: parsed.name || t.n, l: t.l, p: parsed.price, s: t.s ?? '' });
+    }
+
+    entry.products = products.length;
+    const previousCount = prevMeta?.scrape?.[id]?.count ?? null;
+    const resisted = client.state.stopped?.startsWith('weerstand') || client.state.stopped?.startsWith('3 fouten');
+    if (resisted) {
+      finish('gestopt');
+    } else if (!enoughProducts(products.length, previousCount)) {
+      entry.notes.push(`te weinig producten (${products.length}, vorige geslaagde run ${previousCount ?? 0})`);
+      finish('mislukt');
+    } else {
+      writeFileSync(
+        new URL(`${id}.json`, OUT),
+        JSON.stringify({ id, source: { name: `${source.name} (eigen scraper)`, url: source.origin }, date: today, products }),
+      );
+      finish('gelukt');
+    }
+  }
+
+  writeFileSync(new URL('rapport.json', OUT), JSON.stringify(report, null, 2));
+  const md = [`# Scraper-rapport ${today}${explore ? ' (verkenning)' : ''}`, ''];
+  for (const e of report) {
+    md.push(`## ${e.name}: ${e.status}`, `verzoeken ${e.requests}, producten ${e.products}, niet gevonden ${e.notFound}, door robots.txt overgeslagen ${e.robotsSkipped}, geen prijs ${e.parseFailed}, duur ${e.seconds}s`);
+    if (e.stopped) md.push(`gestopt: ${e.stopped}`);
+    for (const n of e.notes) md.push(`- ${n}`);
+    for (const s of e.suspicious) md.push(`- twijfelachtig: ${s}`);
+    for (const [k, v] of Object.entries(e)) if (k.startsWith('voorwaarden ')) md.push(`- ${k}:`, ...v.map((x) => `  > ${x}`));
+    if (e.termsLinks) md.push(`- links naar voorwaarden: ${e.termsLinks.join(', ') || 'geen gevonden'}`);
+    md.push('');
+  }
+  writeFileSync(new URL('rapport.md', OUT), md.join('\n'));
+  console.log(md.join('\n'));
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main().catch((e) => {
+    console.error('Scraper afgebroken:', e.message);
+    process.exit(1);
+  });
+}

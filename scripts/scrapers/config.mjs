@@ -1,0 +1,57 @@
+// Eén plek met een schakelaar per prijsbron (regel 9 van verantwoord-scrapen).
+// Vraagt een supermarkt om te stoppen: zet `enabled: false` en leg dat vast in docs/beslissingen.md.
+//
+// Voor Jumbo, SPAR, Poiesz en Lidl blijft Checkjebon de bron (daar actueel), dus die staan hier niet.
+
+export const USER_AGENT = 'WeekmandBot/0.1 (+https://github.com/fiete-onderw/weekmand-)';
+
+/** Minimaal 2 seconden tussen verzoeken naar hetzelfde domein (regel 5). */
+export const DELAY_MS = 2500;
+
+/** Maximaal aantal productpagina's per keten per run (regel 5). */
+export const MAX_PRODUCT_REQUESTS = 200;
+
+/** Per ingrediënt hoeveel bekende producten we verversen (de beste eerst). */
+export const PRODUCTS_PER_INGREDIENT = 2;
+
+export const SOURCES = {
+  ah: {
+    enabled: true,
+    name: 'Albert Heijn',
+    origin: 'https://www.ah.nl',
+    productBase: 'https://www.ah.nl/producten/product/',
+  },
+  dirk: {
+    enabled: true,
+    name: 'Dirk',
+    origin: 'https://www.dirk.nl',
+    productBase: 'https://www.dirk.nl/boodschappen/x/x/x/',
+  },
+  plus: {
+    enabled: true,
+    name: 'PLUS',
+    origin: 'https://www.plus.nl',
+    productBase: 'https://www.plus.nl/product/',
+  },
+  dekamarkt: {
+    enabled: true,
+    name: 'DekaMarkt',
+    origin: 'https://www.dekamarkt.nl',
+    productBase: 'https://www.dekamarkt.nl/boodschappen/x/x/x/',
+  },
+  hoogvliet: {
+    enabled: true,
+    name: 'Hoogvliet',
+    origin: 'https://www.hoogvliet.com',
+    productBase: 'https://www.hoogvliet.com/product/',
+  },
+  vomar: {
+    enabled: true,
+    name: 'Vomar',
+    origin: 'https://www.vomar.nl',
+    productBase: 'https://www.vomar.nl/producten/',
+  },
+};
+
+/** Volgorde waarin de ketens aan de beurt komen (zoals afgesproken: eerst AH). */
+export const ORDER = ['ah', 'dirk', 'plus', 'dekamarkt', 'hoogvliet', 'vomar'];
