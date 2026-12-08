@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createContext, planWeek, replaceDay, scoreRecipe, exclusionReason, explainMenu, rankCandidates } from '../src/planner/planner.js';
+import { createContext, planWeek, planNewWeek, replaceDay, scoreRecipe, exclusionReason, explainMenu, rankCandidates } from '../src/planner/planner.js';
 import { createPriceIndex, isVerified, priceStatus } from '../src/list/pricing.js';
 import { computeNeeds, buildList, createCostFn } from '../src/list/buildList.js';
 import { createDefaultProfile, normalizeProfile } from '../src/profile.js';
@@ -68,6 +68,33 @@ describe('harde filters', () => {
     const quick = ctxFor(profile({ maxCookingTimeWeekday: 20 }));
     expect(exclusionReason(RECIPES[0], 0, quick)).toBe('kooktijd'); // maandag: 25 min te lang
     expect(exclusionReason(RECIPES[0], 6, quick)).toBeNull(); // zondag: geen limiet
+  });
+});
+
+describe('planNewWeek', () => {
+  const ctx = ctxFor(profile({ dinnersPerWeek: 5 }));
+  const ids = (m) => m.days.map((d) => (d.skipped ? '-' : d.recipeId)).join();
+
+  it('geeft een ander menu, ook als de eerste seed hetzelfde menu zou opleveren', () => {
+    const previous = planWeek(ctx, { seed: 11 });
+    // Met dezelfde seed zou planWeek exact hetzelfde menu geven …
+    expect(ids(planWeek(ctx, { seed: 11, previous }))).toBe(ids(previous));
+    // … planNewWeek probeert dan een volgende seed.
+    const { menu, changed } = planNewWeek(ctx, { previous, seed: 11 });
+    expect(changed).toBe(true);
+    expect(ids(menu)).not.toBe(ids(previous));
+  });
+
+  it('meldt eerlijk dat er niets te veranderen valt als alle dagen vaststaan', () => {
+    const previous = planWeek(ctx, { seed: 5 });
+    for (const day of previous.days) if (!day.skipped) day.locked = true;
+    const { menu, changed } = planNewWeek(ctx, { previous, seed: 5 });
+    expect(changed).toBe(false);
+    expect(ids(menu)).toBe(ids(previous));
+  });
+
+  it('zonder vorig menu telt elk menu als nieuw', () => {
+    expect(planNewWeek(ctx, { seed: 3 }).changed).toBe(true);
   });
 });
 

@@ -277,6 +277,24 @@ export function planWeek(ctx, { seed = Date.now(), previous = null, costFn = nul
   return menu;
 }
 
+/**
+ * Nieuw menu op verzoek (de knop "Nieuw menu"). De toevalsfactor in de score is klein, dus één
+ * nieuwe seed geeft soms precies hetzelfde menu. Daarom proberen we een paar seeds, tot minstens
+ * één dag anders is dan in `previous`. Vastgezette dagen blijven, net als bij planWeek.
+ * @returns {{menu: object, changed: boolean}} changed is false als er geen ander menu te vinden was
+ *   (bijvoorbeeld omdat alle dagen vaststaan of het profiel bijna niets toelaat).
+ */
+export function planNewWeek(ctx, { previous = null, seed = Date.now(), costFn = null, tries = 12 } = {}) {
+  const ids = (m) => m.days.map((d) => (d.skipped ? '-' : d.recipeId)).join();
+  const before = previous?.days ? ids(previous) : null;
+  let menu = null;
+  for (let t = 0; t < tries; t++) {
+    menu = planWeek(ctx, { seed: (seed + t * 7919) % 2147483647, previous, costFn });
+    if (ids(menu) !== before) return { menu, changed: true };
+  }
+  return { menu, changed: before === null };
+}
+
 /** Ruilt gerechten voor goedkopere tot de week binnen het budget past (of het niet goedkoper kan). */
 export function fitBudget(menu, ctx, costFn) {
   const budget = ctx.profile.weeklyBudget;
