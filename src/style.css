@@ -1796,3 +1796,20 @@ body[data-route='welkom'] .tabbar {
   display: grid;
   gap: 6px;
 }
+
+/* Bron en datum van een prijs op de lijst */
+.item-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--faint);
+}
+
+.item-source.verified .icon {
+  color: var(--accent);
+}
+
+.item-source.stale {
+  color: var(--warn);
+}

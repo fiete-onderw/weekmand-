@@ -3,7 +3,7 @@ import { h, setContent, toast, skeleton, budgetBar, openSheet, pageHead, banner,
 import { icon } from './icons.js';
 import { loadPlanningData } from '../state.js';
 import { computeNeeds, buildList } from '../list/buildList.js';
-import { euro, formatAmount, freshnessShort } from '../format.js';
+import { euro, formatAmount, freshnessShort, formatDate } from '../format.js';
 
 
 export function renderListView(container, { store }) {
@@ -73,6 +73,7 @@ export function renderListView(container, { store }) {
             { class: 'item-text' },
             h('span', { class: 'item-name' }, item.name, ' ', h('span', { class: 'item-amount' }, formatAmount(item.need, item.unit))),
             h('span', { class: 'item-product' }, product),
+            !checked && priceLine(item),
             !checked &&
               (item.uncertain || o?.userChoice) &&
               h('span', { class: 'item-flags' }, o?.userChoice ? h('span', { class: 'chip chip-ok' }, 'Jouw keuze') : o?.estimated || !o ? h('span', { class: 'chip' }, 'Prijs geschat') : h('span', { class: 'chip chip-warn' }, 'Controleer product')),
@@ -84,6 +85,20 @@ export function renderListView(container, { store }) {
           : null,
       );
       return row;
+    };
+
+    // Bron en datum van de prijs; een verouderde prijs krijgt een rustige waarschuwing.
+    const priceLine = (item) => {
+      const o = item.option;
+      if (!o || o.estimated) return h('span', { class: 'item-source' }, 'Geschatte prijs: niet gevonden bij je winkels');
+      const date = o.priceDate ? `prijs van ${formatDate(o.priceDate)}` : 'datum onbekend';
+      if (item.priceStatus === 'verouderd') {
+        return h('span', { class: 'item-source stale' }, icon('clock', 13), `${o.source} · ${date} · kan verouderd zijn`);
+      }
+      if (item.priceStatus === 'gecontroleerd') {
+        return h('span', { class: 'item-source verified' }, icon('check', 13), `${o.source} · ${date}`);
+      }
+      return h('span', { class: 'item-source' }, `${o.source} · ${date}`);
     };
 
     const storeBlock = (s) => {
