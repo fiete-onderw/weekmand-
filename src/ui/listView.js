@@ -71,13 +71,20 @@ export function renderListView(container, { store }) {
     };
 
     const row = (item) => itemRow(item, checks.has(item.key), toggle);
+    const chainMeta = Object.fromEntries(prices.selected.map((c) => [c.id, c]));
+    const staleNote = (chainId) => {
+      const c = chainMeta[chainId];
+      if (!c || freshnessShort(c).level !== 'verouderd') return null;
+      return h('p', { class: 'bon-note warn' }, icon('clock', 14), `Deze prijzen zijn van ${formatDate(c.lastChanged)} en kunnen in de winkel anders zijn.`);
+    };
     const bon = (s) => {
       const open = s.departments.map((d) => ({ ...d, items: d.items.filter((i) => !checks.has(i.key)) })).filter((d) => d.items.length);
       if (!open.length) return null;
       return h(
         'section',
         { class: 'bon', 'aria-label': `Boodschappen bij ${s.chainName}` },
-        h('div', { class: 'bon-head' }, h('h2', {}, s.chainName), h('span', { class: 'amount' }, euro(s.total))),
+        h('div', { class: 'bon-head' }, h('h2', { translate: 'no' }, s.chainName), h('span', { class: 'amount' }, euro(s.total))),
+        staleNote(s.chainId),
         open.map((d) => [h('h3', { class: 'bon-dept' }, h('span', {}, d.label)), d.items.map(row)]),
       );
     };
@@ -111,7 +118,20 @@ export function renderListView(container, { store }) {
           `In je mandje (${done.length})`,
           null,
           h('div', { class: 'bon bon-flat' }, done.map(row)),
-          h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: () => (state.setChecks(menu.createdAt, []), toast('Alles staat weer op je lijst'), render()) }, 'Alles weer op de lijst zetten'),
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'btn btn-ghost btn-block',
+              onclick: () => {
+                if (!confirm(`Alle ${done.length} vinkjes weghalen? Alles komt dan weer op je lijst.`)) return;
+                state.setChecks(menu.createdAt, []);
+                toast('Alles staat weer op je lijst');
+                render();
+              },
+            },
+            'Alles weer op de lijst zetten',
+          ),
         ),
       list.pantry.length > 0 && pantryFold(list.pantry),
       priceFold(prices),
@@ -195,8 +215,8 @@ export function renderListView(container, { store }) {
     if (!o || o.estimated) return h('span', { class: 'item-source' }, 'Geschatte prijs');
     const date = o.priceDate ? `prijs van ${formatDate(o.priceDate)}` : 'datum onbekend';
     const flags = {
-      verouderd: h('span', { class: 'item-source warn' }, icon('clock', 13), `${o.source}, ${date}. Kan verouderd zijn.`),
-      controleer: h('span', { class: 'item-source warn' }, icon('alert', 13), `Controleer of dit product past. ${o.source}, ${date}`),
+      verouderd: h('span', { class: 'item-source warn' }, icon('clock', 13), `${o.source}, ${date}`, h('span', { class: 'visually-hidden' }, ', kan verouderd zijn')),
+      controleer: h('span', { class: 'item-source warn' }, icon('alert', 13), `Controleer of dit product past (${o.source}, ${date})`),
       gecontroleerd: h('span', { class: 'item-source ok' }, icon('check', 13), `${o.source}, ${date}`),
     };
     return flags[item.priceStatus] ?? h('span', { class: 'item-source' }, `${o.source}, ${date}`);
@@ -219,7 +239,7 @@ export function renderListView(container, { store }) {
               }),
             )
           : h('p', {}, 'Je hebt nog geen winkel gekozen, dus alle prijzen zijn schattingen. ', h('a', { href: '#/winkels' }, 'Kies winkels')),
-        h('p', {}, 'Prijzen gelden per keten, niet per filiaal, en kunnen in de winkel afwijken. "Gecontroleerd" betekent: het product past zeker en de prijs is hooguit 14 dagen oud.'),
+        h('p', {}, 'Prijzen gelden per keten, niet per filiaal, en kunnen in de winkel afwijken. “Gecontroleerd” betekent: het product past zeker en de prijs is hooguit 14 dagen oud.'),
       ),
     );
   }
@@ -237,11 +257,12 @@ export function renderListView(container, { store }) {
     const input = h('input', {
       class: 'input',
       id: 'own-price',
+      name: 'prijs',
       type: 'text',
       inputmode: 'decimal',
       autocomplete: 'off',
       enterkeyhint: 'done',
-      placeholder: storeOpt?.cand ? amountInput(storeOpt.cand.p) : '2,49',
+      placeholder: `bijv. ${storeOpt?.cand ? amountInput(storeOpt.cand.p) : '2,49'}…`,
       value: o?.ownPrice ? amountInput(o.ownPrice.amount) : '',
       'aria-describedby': 'own-price-hint own-price-error',
     });
@@ -314,15 +335,14 @@ export function renderListView(container, { store }) {
       h(
         'article',
         { class: `option-card${isCurrent(o) ? ' current' : ''}` },
-        h('div', { class: 'option-top' }, h('span', { class: 'option-chain' }, o.chainName), h('span', { class: 'amount option-total' }, euro(o.cost))),
+        h('div', { class: 'option-top' }, h('span', { class: 'option-chain', translate: 'no' }, o.chainName), h('span', { class: 'amount option-total' }, euro(o.cost))),
         h('p', { class: 'option-name' }, o.cand.n),
         h('p', { class: 'muted small' }, `${o.packs} ${o.packs === 1 ? 'pak' : 'pakken'} van ${o.cand.s || formatAmount(o.cand.a, ing.unit)}, ${unitPriceText(o.unitPrice, ing)}`),
         h(
           'p',
           { class: `small option-status${o.verified ? ' ok' : o.age === 'verouderd' || !o.confident ? ' warn' : ''}` },
           o.verified ? icon('check', 13) : o.age === 'verouderd' || !o.confident ? icon('alert', 13) : null,
-          o.verified ? 'Gecontroleerd, ' : !o.confident ? 'Controleer of dit product past. ' : o.age === 'verouderd' ? 'Prijs kan verouderd zijn. ' : '',
-          o.priceDate ? `prijs van ${formatDate(o.priceDate)} via ${o.source}` : `via ${o.source}`,
+          optionStatus(o),
         ),
         h(
           'div',
@@ -358,6 +378,15 @@ export function renderListView(container, { store }) {
       current?.userChoice && h('button', { type: 'button', class: 'btn btn-ghost btn-block', onclick: () => pick(null) }, 'Laat Weekmand weer kiezen'),
     );
   }
+}
+
+/** Eén zin over een optie: gecontroleerd, verouderd of onzeker, met datum en bron. */
+function optionStatus(o) {
+  const when = o.priceDate ? `prijs van ${formatDate(o.priceDate)} via ${o.source}` : `prijs via ${o.source}`;
+  if (o.verified) return `Gecontroleerd, ${when}`;
+  if (!o.confident) return `Controleer of dit product past; ${when}`;
+  if (o.age === 'verouderd') return `${when[0].toUpperCase()}${when.slice(1)}, kan verouderd zijn`;
+  return `${when[0].toUpperCase()}${when.slice(1)}`;
 }
 
 /** Inklapbaar blok met een titel en een korte toelichting rechts. */

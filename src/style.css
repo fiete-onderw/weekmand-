@@ -937,7 +937,7 @@ textarea:focus {
   place-items: center;
   border: 2px solid var(--border);
   color: transparent;
-  transition: all 0.2s var(--ease);
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .selected .tick,
@@ -2124,17 +2124,15 @@ body[data-route='welkom'] .tabbar {
   gap: 8px;
 }
 
-/* Gekartelde bovenrand, zoals een afgescheurde bon */
+/* Gekartelde bovenrand, zoals een afgescheurde bon (driehoekjes van 14 × 7 px) */
 .receipt::before {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
-  top: -8px;
-  height: 8px;
-  background:
-    linear-gradient(135deg, transparent 4px, var(--surface) 0) 0 0 / 12px 8px repeat-x,
-    linear-gradient(225deg, transparent 4px, var(--surface) 0) 0 0 / 12px 8px repeat-x;
+  top: -7px;
+  height: 7px;
+  background: conic-gradient(from 135deg at 50% 0, var(--surface) 90deg, transparent 0) 0 0 / 14px 7px repeat-x;
 }
 
 .receipt-row {
@@ -2264,4 +2262,64 @@ body[data-route='welkom'] .tabbar {
 /* Tikdoel van minstens 44 px, ook voor de winkelschakelaar */
 .segmented button {
   min-height: 44px;
+}
+
+.bon-note.warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: var(--warn);
+}
+
+.bon-note.warn .icon {
+  margin-top: 3px;
+}
+
+/* Bevindingen web-design-guidelines */
+html {
+  scroll-padding-bottom: calc(var(--tabbar-h) + 120px); /* focus niet onder de kassastrook */
+}
+
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+.price-btn,
+.swap-btn,
+.check,
+.segmented button,
+summary {
+  touch-action: manipulation;
+}
+
+@media (hover: hover) {
+  .btn:hover:not(:disabled),
+  .price-btn:hover,
+  .swap-btn:hover,
+  .segmented button:hover {
+    filter: brightness(0.96);
+    background-color: color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background-color: var(--accent-strong);
+  }
+}
+
+.skip-link {
+  position: absolute;
+  left: 12px;
+  top: -60px;
+  z-index: 50;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--text);
+  color: var(--bg);
+  font-weight: 700;
+}
+
+.skip-link:focus {
+  top: calc(env(safe-area-inset-top) + 8px);
 }

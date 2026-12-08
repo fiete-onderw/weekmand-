@@ -1,8 +1,11 @@
 // Opmaak van bedragen, hoeveelheden en datums in Nederlandse notatie.
 
-/** 3.5 → "€ 3,50" */
+const EURO = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' });
+const ONE_DECIMAL = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+
+/** 3.5 → "€ 3,50" (met een vaste spatie, zodat € en bedrag niet over twee regels breken) */
 export function euro(amount) {
-  return '€ ' + Number(amount).toFixed(2).replace('.', ',');
+  return EURO.format(Number(amount));
 }
 
 /** Prijs per kg / liter / stuk als tekst. `valuePerUnit` is per gram, ml of stuk. */
@@ -12,7 +15,7 @@ export function unitPriceText(valuePerUnit, ingredient) {
   return `${euro(valuePerUnit)}/stuk`;
 }
 
-const dec = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+const dec = (n) => ONE_DECIMAL.format(n);
 
 /** Hoeveelheid leesbaar: 1250 g → "1,3 kg", 2.5 stuk → "2½ stuks". */
 export function formatAmount(amount, unit) {

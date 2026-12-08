@@ -12,6 +12,12 @@ import { registerServiceWorker } from './pwa.js';
 
 const store = createStore();
 
+// Skiplink: alleen de focus naar de inhoud zetten (een #-link zou hier een schermwissel starten).
+document.querySelector('.skip-link')?.addEventListener('click', (e) => {
+  e.preventDefault();
+  document.getElementById('app').focus();
+});
+
 startRouter({
   outlet: document.getElementById('app'),
   nav: document.querySelector('.tabbar'),
