@@ -3,7 +3,7 @@ import { h, setContent, toast, skeleton, budgetBar, openSheet, pageHead, banner,
 import { icon } from './icons.js';
 import { loadPlanningData } from '../state.js';
 import { computeNeeds, buildList } from '../list/buildList.js';
-import { setProductChoice } from '../list/userPrices.js';
+import { setProductChoice, setOwnPrice, clearOwnPrice, parseOwnPrice } from '../list/userPrices.js';
 import { euro, formatAmount, freshnessShort, formatDate } from '../format.js';
 
 
@@ -79,8 +79,15 @@ export function renderListView(container, { store }) {
               (item.uncertain || o?.userChoice) &&
               h('span', { class: 'item-flags' }, o?.userChoice ? h('span', { class: 'chip chip-ok' }, 'Jouw keuze') : o?.estimated || !o ? h('span', { class: 'chip' }, 'Prijs geschat') : h('span', { class: 'chip chip-warn' }, 'Controleer product')),
           ),
-          h('span', { class: 'item-price' }, o ? (o.estimated ? `± ${euro(o.cost)}` : euro(o.cost)) : '–'),
+          checked && h('span', { class: 'item-price' }, o ? (o.estimated ? `± ${euro(o.cost)}` : euro(o.cost)) : '–'),
         ),
+        !checked &&
+          h(
+            'button',
+            { type: 'button', class: `item-price-btn${o?.ownPrice ? ' own' : ''}`, 'aria-label': `Prijs aanpassen voor ${item.name}`, title: 'Prijs aanpassen', onclick: () => editPrice(item) },
+            h('span', {}, o ? (o.estimated ? `± ${euro(o.cost)}` : euro(o.cost)) : '–'),
+            icon('edit', 13),
+          ),
         o?.chainId && !checked
           ? h('button', { type: 'button', class: `item-swap${item.uncertain && !o.userChoice ? ' uncertain' : ''}`, 'aria-label': `Ander product kiezen voor ${item.name}`, onclick: () => chooseProduct(item) }, icon('swap', 18))
           : null,
@@ -91,6 +98,12 @@ export function renderListView(container, { store }) {
     // Bron en datum van de prijs; een verouderde prijs krijgt een rustige waarschuwing.
     const priceLine = (item) => {
       const o = item.option;
+      if (o?.ownPrice) {
+        return [
+          h('span', { class: 'item-source own' }, icon('edit', 13), `Jouw prijs · ${formatDate(o.ownPrice.date)}`),
+          o.storePriceNow !== null && o.storePriceNow !== undefined && h('span', { class: 'item-source stale' }, `Winkelprijs is nu ${euro(o.storePriceNow)}`),
+        ];
+      }
       if (!o || o.estimated) return h('span', { class: 'item-source' }, 'Geschatte prijs: niet gevonden bij je winkels');
       const date = o.priceDate ? `prijs van ${formatDate(o.priceDate)}` : 'datum onbekend';
       if (item.priceStatus === 'verouderd') {
@@ -205,6 +218,68 @@ export function renderListView(container, { store }) {
         ),
       );
     }
+  }
+
+  function editPrice(item) {
+    const { state } = data;
+    const o = item.option;
+    const store = o?.ownPrice ? o.storeOption : o; // de winkelprijs (zonder eigen prijs)
+    const perPack = Boolean(store?.cand);
+    const input = h('input', {
+      class: 'input',
+      id: 'own-price',
+      name: 'prijs',
+      type: 'text',
+      inputmode: 'decimal',
+      autocomplete: 'off',
+      enterkeyhint: 'done',
+      placeholder: store?.cand ? euro(store.cand.p).replace('€ ', '') : '2,49',
+      value: o?.ownPrice ? String(o.ownPrice.amount.toFixed(2)).replace('.', ',') : '',
+      'aria-describedby': 'own-price-hint own-price-error',
+    });
+    const error = h('p', { class: 'error', id: 'own-price-error', 'aria-live': 'polite' });
+    const save = (e) => {
+      e.preventDefault();
+      const result = parseOwnPrice(input.value);
+      if (result.error) {
+        error.textContent = result.error;
+        input.setAttribute('aria-invalid', 'true');
+        input.focus();
+        return;
+      }
+      state.setOverrides(setOwnPrice(state.getOverrides(), item.ingId, { amount: result.value, option: store }));
+      close();
+      toast('Jouw prijs is opgeslagen');
+      load();
+    };
+    const reset = () => {
+      state.setOverrides(clearOwnPrice(state.getOverrides(), item.ingId));
+      close();
+      toast('Terug naar de winkelprijs');
+      load();
+    };
+    const close = openSheet(
+      `${item.name} · prijs aanpassen`,
+      store?.cand &&
+        h(
+          'div',
+          { class: 'price-facts' },
+          h('p', { class: 'item-product' }, `${store.packs > 1 ? `${store.packs}× ` : ''}${store.cand.n}${store.cand.s ? ` · ${store.cand.s}` : ''}`),
+          h('p', { class: 'muted small' }, `Winkelprijs ${euro(store.cand.p)} per pak bij ${store.chainName} · ${store.source}, ${store.priceDate ? `prijs van ${formatDate(store.priceDate)}` : 'datum onbekend'}`),
+        ),
+      o?.storePriceNow !== null && o?.storePriceNow !== undefined && banner('info', `Winkelprijs is nu ${euro(o.storePriceNow)}. Toen je jouw prijs invulde was dat ${euro(o.storeOption.cand ? state.getOverrides()[item.ingId]?.price?.storePrice ?? o.storeOption.cand.p : o.storeOption.cost)}.`),
+      h(
+        'form',
+        { class: 'price-form', onsubmit: save, novalidate: true },
+        h('label', { class: 'label', for: 'own-price' }, perPack ? 'Jouw prijs per pak' : 'Jouw prijs voor deze hoeveelheid'),
+        h('span', { class: 'hint', id: 'own-price-hint' }, perPack ? `Je betaalt dan ${store.packs > 1 ? `${store.packs} × jouw prijs` : 'jouw prijs'}. Gebruik een komma, bijvoorbeeld 2,49.` : 'Gebruik een komma, bijvoorbeeld 2,49.'),
+        h('div', { class: 'money' }, h('span', { 'aria-hidden': 'true' }, '€'), input),
+        error,
+        h('div', { class: 'stack' }, h('button', { type: 'submit', class: 'btn btn-primary btn-lg btn-block' }, 'Opslaan'), o?.ownPrice && h('button', { type: 'button', class: 'btn btn-tonal btn-block', onclick: reset }, 'Terug naar winkelprijs')),
+        h('p', { class: 'muted small' }, 'Jouw prijs wordt alleen op dit toestel bewaard. Er wordt niets verstuurd.'),
+      ),
+    );
+    setTimeout(() => input.focus(), 50);
   }
 
   function chooseProduct(item) {

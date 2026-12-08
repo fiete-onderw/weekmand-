@@ -1813,3 +1813,45 @@ body[data-route='welkom'] .tabbar {
 .item-source.stale {
   color: var(--warn);
 }
+
+/* Prijs als knop (prijs aanpassen) */
+.item-price-btn {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.item-price-btn .icon {
+  color: var(--faint);
+}
+
+.item-price-btn.own {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.item-price-btn.own .icon {
+  color: inherit;
+}
+
+.item-source.own {
+  color: var(--accent-strong);
+}
+
+.price-facts p {
+  margin: 0 0 4px;
+}
+
+.price-form {
+  margin-top: 14px;
+}
