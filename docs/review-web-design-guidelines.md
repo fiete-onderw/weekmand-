@@ -90,7 +90,7 @@ De regel "Title Case for headings/buttons" geldt niet: `CLAUDE.md` schrijft gewo
 | `830bd4a` | weekregel als echte knop; focus bij −/+; `scroll-padding-top`; oneindige animaties stoppen bij reduced motion; balken met `transform`; hover voor regels en pillen; `.progress-bar` weg |
 | `af7f577` | `planNewWeek`: "Nieuw menu" geeft een ander menu, of zegt eerlijk dat dat niet kan |
 | `21fc7e4` | ongedaan maken na "Nieuw menu", "Ander gerecht" en "Terug naar winkelprijs"; melding op volle breedte |
-| volgende commit | formulieren (`name`, `autocomplete`, `spellcheck`, placeholders met `…`), `<img>`-maten, `translate="no"`, gekrulde aanhalingstekens, bedrijvende vorm en tweede persoon, `Intl.NumberFormat` voor invoerbedragen en afstanden, foutmelding budget met voorbeeld |
+| `4c45b77` | formulieren (`name`, `autocomplete`, `spellcheck`, placeholders met `…`), `<img>`-maten, `translate="no"`, gekrulde aanhalingstekens, bedrijvende vorm en tweede persoon, `Intl.NumberFormat` voor invoerbedragen en afstanden, foutmelding budget met voorbeeld |
 
 ## Bewust niet aangepast
 

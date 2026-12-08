@@ -1,17 +1,22 @@
 """Browsertest (skill webapp-testing): de vernieuwde lijst, prijs aanpassen en de opties.
 Maakt screenshots op 375 px breed, licht en donker.
 
-Draaien (na `npm run data` en `npm run build`, met Python Playwright geïnstalleerd):
+Draait ook in GitHub Actions (.github/workflows/pages.yml), na `npm run data` en `npm run build`.
+
+Zelf draaien (met Python Playwright uit tests/browser/requirements.txt):
     python3 .claude/skills/webapp-testing/scripts/with_server.py \
       --server "npx vite preview --port 4180 --strictPort --base /weekmand-/" --port 4180 \
       -- python3 tests/browser/test_lijst.py docs/screenshots
 
 Optioneel: CHROMIUM_PATH=/pad/naar/chrome als Playwright zijn eigen browser niet vindt.
 """
+import atexit
 import json
 import os
 import re
 import sys
+import urllib.request
+from datetime import date
 
 from playwright.sync_api import sync_playwright, expect
 
@@ -20,12 +25,39 @@ SHOTS = sys.argv[1]
 CHROMIUM = os.environ.get("CHROMIUM_PATH")  # leeg = de browser van Playwright zelf
 
 PROFIEL = {"version": 1, "data": {"adults": 2, "children": 0, "dinnersPerWeek": 5, "weeklyBudget": 70, "diet": "alles", "maxCookingTimeWeekday": 30}}
-WINKELS = {"version": 1, "data": ["jumbo", "ah"]}  # Jumbo actueel, AH verouderd
 results, errors = [], []
+
+
+def kies_winkels():
+    """Kies uit de echte prijsdata één actuele keten en, als die er is, één verouderde.
+
+    De data komen in CI elke keer vers van Checkjebon. Een vaste keuze ("AH is verouderd") zou de test
+    laten falen zodra een keten bijgewerkt wordt, ook als de app gewoon goed werkt.
+    """
+    with urllib.request.urlopen(URL + "data/meta.json") as res:
+        chains = json.load(res)["chains"]
+    def age(c):
+        return (date.today() - date.fromisoformat(c["lastChanged"][:10])).days if c.get("lastChanged") else None
+    with_data = sorted((c for c in chains if c.get("productCount") and age(c) is not None), key=lambda c: -c["productCount"])
+    fresh = [c["id"] for c in with_data if age(c) <= 14]
+    stale = [c["id"] for c in with_data if age(c) > 60]
+    assert fresh, "geen enkele keten met actuele prijzen in de data"
+    return [fresh[0], stale[0]] if stale else fresh[:2], bool(stale)
+
+
+WINKEL_IDS, HEEFT_VEROUDERD = kies_winkels()
+WINKELS = {"version": 1, "data": WINKEL_IDS}
 
 
 def ok(msg):
     results.append("✓ " + msg)
+
+
+@atexit.register
+def verslag():
+    """Ook als een controle mislukt: laat zien welke stappen al goed gingen (handig in de CI-log)."""
+    print("\n".join(results))
+    print("CONSOLE-FOUTEN:\n" + "\n".join(errors) if errors else "Geen console-fouten.")
 
 
 def context(browser, scheme):
@@ -72,11 +104,17 @@ with sync_playwright() as p:
     # Fase 1: bron en datum per product, verouderd met rustige waarschuwing
     sources = page.locator(".bon .item-source").all_inner_texts()
     assert any(re.search(r"prijs van \d", s) for s in sources), "bron en datum zichtbaar"
-    assert page.locator(".item-source.warn").count() > 0 and page.locator(".bon-note.warn").count() == 1, "AH: één rustige zin bovenaan, per product oker regel"
-    stale_html = page.locator(".item-source.warn").first.evaluate("el => getComputedStyle(el).color")
-    ok(f"bron en datum per product; verouderde AH-prijs rustig gemarkeerd (kleur {stale_html})")
-    assert page.locator(".bon").first.locator(".item-source.ok").count() == 0  # AH-bon: niets gecontroleerd
-    ok("een verouderde prijs staat nooit als gecontroleerd")
+    if HEEFT_VEROUDERD:
+        stale_bons = page.locator(".bon:has(.bon-note.warn)")
+        assert stale_bons.count() == 1, "de verouderde keten: één rustige zin bovenaan zijn bon"
+        assert stale_bons.first.locator(".bon-note.warn").count() == 1
+        assert stale_bons.first.locator(".item-source.warn").count() > 0, "per product een oker regel"
+        stale_color = stale_bons.first.locator(".item-source.warn").first.evaluate("el => getComputedStyle(el).color")
+        ok(f"bron en datum per product; verouderde prijs ({WINKEL_IDS[1]}) rustig gemarkeerd (kleur {stale_color})")
+        assert stale_bons.first.locator(".item-source.ok").count() == 0
+        ok("een verouderde prijs staat nooit als gecontroleerd")
+    else:
+        ok(f"bron en datum per product (geen verouderde keten in de data; die controle is overgeslagen, winkels {WINKEL_IDS})")
 
     # Kassastrook
     expect(page.locator(".receipt")).to_be_visible()
@@ -195,6 +233,4 @@ with sync_playwright() as p:
     ctx.close()
     browser.close()
 
-print("\n".join(results))
-print("CONSOLE-FOUTEN:\n" + "\n".join(errors) if errors else "Geen console-fouten.")
 sys.exit(1 if errors else 0)
