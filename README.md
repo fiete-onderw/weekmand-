@@ -47,6 +47,8 @@ Open dan op je telefoon het adres achter `Network:` (bijvoorbeeld `http://192.16
 | `npm run preview` | Bekijkt het resultaat van `build` lokaal |
 | `npm run data` | Haalt Checkjebon-prijzen op en maakt `public/data/` (gebeurt online elke ochtend automatisch) |
 
+De browsertest (`tests/browser/test_lijst.py`) draait bij elke push in GitHub Actions, na `npm run build`. Mislukt hij, dan wordt er niets gepubliceerd. De screenshots staan bij de run onder "Artifacts" (`browser-screenshots`). Zelf draaien staat bovenin het testbestand.
+
 ## Opbouw van de code
 
 ```
@@ -71,10 +73,10 @@ src/pwa.js, public/sw.js offline gebruik en "nieuwe versie"-melding
 scripts/                 prijsdata verwerken (draait dagelijks in GitHub Actions)
 scripts/scrapers/        eigen prijs-scraper: config.mjs (schakelaar per bron), lib.mjs (regels), parsers per keten
 tests/fixtures/          voorbeeldantwoorden voor de scraper-tests (tests gaan nooit het internet op)
-tests/browser/           browsertest van de lijst in Python (skill webapp-testing)
+tests/browser/           browsertest van de lijst in Python (skill webapp-testing), ook in GitHub Actions
 src/style.css            opmaak (kleuren bovenaan als variabelen, ook donkere modus)
 tests/                   automatische tests van de logica
-docs/                    onderzoek, ontwerp (ontwerp.md), beslissingen en screenshots
+docs/                    onderzoek, ontwerp (ontwerp.md), review, beslissingen en screenshots
 ```
 
 Regel: **logica** (`profile.js`, `storage.js`, `planner/`, `matching/`, `list/`) bevat geen HTML, zodat je het los kunt testen. **Schermen** staan in `src/ui/`.

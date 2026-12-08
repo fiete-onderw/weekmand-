@@ -114,3 +114,18 @@ De gebruiker vroeg om alle fases door te bouwen; deze twee open vragen zijn besl
 ## 2026-12-08: Toestemming vragen aan Hoogvliet en Vomar
 
 Conceptmails en een vervolgplan staan in `docs/toestemming-mails.md`. Tot er een schriftelijk "ja" is, blijven beide bronnen uit (`enabled: false`); geen antwoord telt als geen toestemming.
+
+## 2026-12-08: Menu, winkels en profiel op papier; review; browsertest in CI
+
+**Ontwerp (skill `frontend-design`, plan in `docs/ontwerp.md` deel 2):** de andere schermen horen nu bij dezelfde familie als de kassabon: één vel per onderwerp, dunne lijnen in plaats van losse kaarten met schaduw.
+- Menu = weekbriefje: zeven regels met dagafkorting en het teken van het hoofdingrediënt, meta in woorden ("15 min, Italiaans, € 0,57 per portie") en één korte reden ("Goedkoop, en nog 2 redenen"). De volledige redenen staan in het receptpaneel. De weekkosten staan in dezelfde kassastrook als op de lijst. Overal "per portie" (een kind telt als halve portie, dus "per persoon" klopte niet).
+- Winkels = keuzelijstje: geen gekleurde letter-vakjes meer (willekeurige kleur, geen informatie). "Verouderd" is oker, niet rood.
+- Profiel = formulier: −/+ naast het label, het inzicht als gewone zin in plaats van een tegel met een groot getal.
+- Bewust niet: twee kooktijd-knoppen naast elkaar. Met "35 recepten" erin past er maar één per regel op 375 px; een korter label ("15 min (35)") is minder duidelijk.
+
+**Review (skill `web-design-guidelines`):** alle bevindingen in `bestand:regel` staan in `docs/review-web-design-guidelines.md`, met per commit wat is opgelost en wat bewust niet. De belangrijkste: de weekregel had `role="button"` met een echte knop erin (die kan voor schermlezers wegvallen); nu is het gerecht een echte knop met een uitgerekt klikvlak. "Nieuw menu", "Ander gerecht" en "Terug naar winkelprijs" zijn ongedaan te maken via de melding.
+
+**Gevonden bug:** "Nieuw menu" gaf bij een krap budget ongeveer 1 op de 5 keer precies hetzelfde menu. `planNewWeek` probeert nu tot 12 seeds en zegt eerlijk als er geen ander menu is. De gewichten van de planner zijn niet aangepast; dat is een aparte keuze (meer toeval = minder goedkoop of gezond).
+
+**Browsertest in CI:** `tests/browser/test_lijst.py` draait na de build in GitHub Actions, met Playwright in een venv (versie vast in `tests/browser/requirements.txt`) en zonder nieuwe externe action. Hij blokkeert het publiceren, ook bij de dagelijkse run: liever een dag de vorige versie online dan een kapotte lijst. Omdat de prijsdata elke run vers zijn, kiest de test zelf een actuele en een verouderde keten uit `meta.json` in plaats van "AH is verouderd" vast te zetten.
+
