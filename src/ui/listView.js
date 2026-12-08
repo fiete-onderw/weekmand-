@@ -2,7 +2,7 @@
 // per winkel één bon met afdelingen, bedragen rechts, onderaan een meelopende kassastrook.
 // Hier staat alleen schermcode; de rekenlogica zit in src/list/.
 
-import { h, setContent, toast, skeleton, openSheet, pageHead, banner } from './dom.js';
+import { h, setContent, toast, skeleton, openSheet, pageHead, banner, receipt } from './dom.js';
 import { icon } from './icons.js';
 import { loadPlanningData } from '../state.js';
 import { computeNeeds, buildList } from '../list/buildList.js';
@@ -135,7 +135,7 @@ export function renderListView(container, { store }) {
         ),
       list.pantry.length > 0 && pantryFold(list.pantry),
       priceFold(prices),
-      receipt(list.total, profile.weeklyBudget, done.length, all.length),
+      receipt({ label: 'Totaal', total: list.total, budget: profile.weeklyBudget, bar: all.length ? done.length / all.length : 0, note: `${done.length} van ${all.length} in je mandje` }),
     );
 
     function pantryFold(pantry) {
@@ -403,27 +403,5 @@ function fold(title, aside, ...rest) {
     { class: 'fold', ...props },
     h('summary', {}, h('span', {}, title, aside && h('span', { class: 'muted small' }, `, ${aside}`)), icon('chevron', 18)),
     h('div', { class: 'fold-body' }, ...rest),
-  );
-}
-
-/** De kassastrook: plakt onderaan en loopt mee met je totaal, budget en mandje. */
-function receipt(total, budget, done, count) {
-  const share = budget ? total / budget : 0;
-  const level = share > 1 ? 'over' : share > 0.9 ? 'near' : 'ok';
-  return h(
-    'div',
-    { class: `receipt ${level}`, role: 'status', 'aria-live': 'polite' },
-    h(
-      'div',
-      { class: 'receipt-row' },
-      h('span', { class: 'receipt-total' }, 'Totaal ', h('span', { class: 'amount' }, euro(total))),
-      h('span', { class: 'receipt-budget' }, budget ? (total > budget ? `${euro(total - budget)} boven budget` : `nog ${euro(budget - total)} over`) : 'geen budget ingesteld'),
-    ),
-    h(
-      'div',
-      { class: 'receipt-row' },
-      h('span', { class: 'receipt-bar', 'aria-hidden': 'true' }, h('span', { style: `width:${count ? Math.round((done / count) * 100) : 0}%` })),
-      h('span', { class: 'receipt-count' }, `${done} van ${count} in je mandje`),
-    ),
   );
 }

@@ -5,6 +5,7 @@
 // productnamen komen van buiten (supermarktdata) en mogen nooit als code uitgevoerd worden.
 
 import { icon } from './icons.js';
+import { euro } from '../format.js';
 
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
@@ -121,4 +122,29 @@ export function avatar(name) {
   for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
   const hue = hash % 360;
   return h('span', { class: 'avatar', style: `background:hsl(${hue} 45% 42%)`, 'aria-hidden': 'true' }, initials);
+}
+
+/**
+ * De kassastrook (docs/ontwerp.md): plakt onderaan en toont een totaal, wat er over is van het budget,
+ * een balk en een korte notitie. Gebruikt op de lijst (balk = in je mandje) en het menu (balk = budget).
+ */
+export function receipt({ label, total, budget, bar, note }) {
+  const share = budget ? total / budget : 0;
+  const level = share > 1 ? 'over' : share > 0.9 ? 'near' : 'ok';
+  return h(
+    'div',
+    { class: `receipt ${level}`, role: 'status', 'aria-live': 'polite' },
+    h(
+      'div',
+      { class: 'receipt-row' },
+      h('span', { class: 'receipt-total' }, `${label} `, h('span', { class: 'amount' }, euro(total))),
+      h('span', { class: 'receipt-budget' }, budget ? (total > budget ? `${euro(total - budget)} boven budget` : `nog ${euro(budget - total)} over`) : 'geen budget ingesteld'),
+    ),
+    h(
+      'div',
+      { class: 'receipt-row' },
+      h('span', { class: 'receipt-bar', 'aria-hidden': 'true' }, h('span', { style: `width:${Math.round(Math.min(1, Math.max(0, bar)) * 100)}%` })),
+      h('span', { class: 'receipt-count' }, note),
+    ),
+  );
 }
