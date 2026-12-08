@@ -146,7 +146,7 @@ export function normalizeProfile(raw) {
  * of `null` als alles goed is. `text` is wat de gebruiker letterlijk typte.
  */
 export function budgetError(text) {
-  if (typeof text !== 'string' || text.trim() === '') return 'Vul je weekbudget in.';
+  if (typeof text !== 'string' || text.trim() === '') return 'Vul je weekbudget in, bijvoorbeeld 75.';
   const amount = parseEuroAmount(text);
   if (amount === null) return 'Dit is geen geldig bedrag. Bijvoorbeeld: 75 of 75,50';
   const { min, max } = LIMITS.weeklyBudget;

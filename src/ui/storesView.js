@@ -3,7 +3,7 @@ import { h, setContent, toast, skeleton, pageHead, banner } from './dom.js';
 import { icon } from './icons.js';
 import { createAppState, MAX_STORES } from '../state.js';
 import { loadMeta } from '../data/priceData.js';
-import { freshness, freshnessShort } from '../format.js';
+import { freshness, freshnessShort, formatKm } from '../format.js';
 import { getPosition, findNearby, geocode, locationPermission, permissionHelp, RADIUS_M } from '../stores/nearby.js';
 
 const LEVEL_ORDER = { actueel: 0, oud: 1, onbekend: 2, verouderd: 3, leeg: 4 };
@@ -86,7 +86,7 @@ export function renderStoresView(container, { store }) {
       h(
         'span',
         { class: 'store-text' },
-        h('span', { class: 'store-name' }, chain.name),
+        h('span', { class: 'store-name', translate: 'no' }, chain.name),
         meta2 && h('span', { class: 'store-meta' }, meta2),
         h('span', { class: `status status-${fresh.level}` }, freshnessShort(chain).label),
       ),
@@ -114,23 +114,23 @@ export function renderStoresView(container, { store }) {
                   'div',
                   { class: 'store-list' },
                   nearby.stores.slice(0, 8).map((s) => {
-                    const where = `${s.distance.toFixed(1).replace('.', ',')} km, ${s.name}${s.address ? `, ${s.address}` : ''}`;
+                    const where = `${formatKm(s.distance)}, ${s.name}${s.address ? `, ${s.address}` : ''}`;
                     const chain = s.chainId && chainsById[s.chainId];
                     return chain
                       ? chainButton(chain, where)
-                      : h('div', { class: 'store unknown' }, h('span', { class: 'store-text' }, h('span', { class: 'store-name' }, s.name), h('span', { class: 'store-meta' }, where), h('span', { class: 'status' }, 'Geen prijsdata voor deze winkel')));
+                      : h('div', { class: 'store unknown' }, h('span', { class: 'store-text' }, h('span', { class: 'store-name', translate: 'no' }, s.name), h('span', { class: 'store-meta' }, where), h('span', { class: 'status' }, 'Geen prijsdata voor deze winkel')));
                   }),
                 )
               : h('p', { class: 'muted' }, `Geen supermarkten gevonden binnen ${RADIUS_M / 1000} km.`),
             h('button', { type: 'button', class: 'link-btn', onclick: () => ((nearby = null), state.setNearby(null), render()) }, icon('refresh', 16), 'Opnieuw zoeken'),
           ]
         : [
-            h('p', { class: 'card-sub' }, `Vind de supermarkten binnen ${RADIUS_M / 1000} km, via OpenStreetMap. Je locatie wordt afgerond en niet bewaard.`),
+            h('p', { class: 'card-sub' }, `Vind de supermarkten binnen ${RADIUS_M / 1000} km, via OpenStreetMap. Weekmand rondt je locatie af en bewaart hem niet.`),
             h(
               'button',
               { type: 'button', class: 'btn btn-tonal btn-block', disabled: Boolean(busy), onclick: useLocation },
               icon('pin'),
-              busy === 'locating' ? 'Locatie bepalen…' : busy === 'searching' ? 'Supermarkten zoeken…' : 'Gebruik mijn locatie',
+              busy === 'locating' ? 'Locatie bepalen…' : busy === 'searching' ? 'Supermarkten zoeken…' : 'Gebruik je locatie',
             ),
             !denied && h('p', { class: 'muted small', style: 'margin:8px 2px 0' }, 'Je telefoon vraagt hierna om toestemming.'),
             error && error.kind !== 'denied' && banner('warn', error.message),
@@ -138,7 +138,7 @@ export function renderStoresView(container, { store }) {
             h(
               'form',
               { class: 'search-row', onsubmit: searchPostcode },
-              h('input', { class: 'input', name: 'postcode', value: postcode, placeholder: 'bijv. 3511 AB of Utrecht', autocomplete: 'postal-code', enterkeyhint: 'search', 'aria-label': 'Postcode of plaats', required: true }),
+              h('input', { class: 'input', name: 'postcode', value: postcode, placeholder: 'bijv. 3511 AB of Utrecht…', autocomplete: 'postal-code', spellcheck: 'false', enterkeyhint: 'search', 'aria-label': 'Postcode of plaats', required: true }),
               h('button', { type: 'submit', class: 'btn btn-primary', disabled: Boolean(busy) }, 'Zoek'),
             ),
             denied &&
@@ -168,7 +168,7 @@ export function renderStoresView(container, { store }) {
         { class: 'stack' },
         selected.length
           ? h('a', { class: 'btn btn-primary btn-lg btn-block', href: '#/menu' }, `Verder met ${selected.map((id) => chainsById[id]?.name ?? id).join(' en ')}`, icon('chevron'))
-          : h('a', { class: 'btn btn-ghost btn-block', href: '#/menu' }, 'Later kiezen (prijzen worden geschat)'),
+          : h('a', { class: 'btn btn-ghost btn-block', href: '#/menu' }, 'Later kiezen, met geschatte prijzen'),
       ),
       meta && h('p', { class: 'muted small', style: 'text-align:center' }, `Prijzen: ${meta.source.name} (${meta.source.license}). Winkels in de buurt: © OpenStreetMap-bijdragers.`),
     );

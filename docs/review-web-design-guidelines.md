@@ -75,6 +75,23 @@ De regel "Title Case for headings/buttons" geldt niet: `CLAUDE.md` schrijft gewo
 
 ✓ pass
 
+## Gevonden tijdens het oplossen
+
+- `src/ui/listView.js:316` - lijdende vorm: "Er wordt niets verstuurd"
+- `src/ui/menuView.js:115` - eerste persoon: "Maak mijn weekmenu"
+- `src/stores/nearby.js:156` - hulpstappen noemden de oude knoptekst "Gebruik mijn locatie"
+- `src/style.css:1521` - melding gecentreerd met `left: 50%` + `translate(-50%)`: daardoor kreeg hij maar de halve schermbreedte en brak de tekst over drie regels
+- `src/ui/menuView.js:56` - "Nieuw menu" gaf bij een krap budget ongeveer 1 op de 5 keer exact hetzelfde menu, met de melding "Nieuw weekmenu gemaakt" (geen guideline-regel, wel een bug)
+
+## Opgelost
+
+| Commit | Wat |
+| --- | --- |
+| `830bd4a` | weekregel als echte knop; focus bij −/+; `scroll-padding-top`; oneindige animaties stoppen bij reduced motion; balken met `transform`; hover voor regels en pillen; `.progress-bar` weg |
+| `af7f577` | `planNewWeek`: "Nieuw menu" geeft een ander menu, of zegt eerlijk dat dat niet kan |
+| `21fc7e4` | ongedaan maken na "Nieuw menu", "Ander gerecht" en "Terug naar winkelprijs"; melding op volle breedte |
+| volgende commit | formulieren (`name`, `autocomplete`, `spellcheck`, placeholders met `…`), `<img>`-maten, `translate="no"`, gekrulde aanhalingstekens, bedrijvende vorm en tweede persoon, `Intl.NumberFormat` voor invoerbedragen en afstanden, foutmelding budget met voorbeeld |
+
 ## Bewust niet aangepast
 
 - `src/style.css:171` - `outline: none` op `<main>`: die krijgt alleen focus via de skiplink (`tabindex="-1"`). Een rand om het hele scherm helpt dan niet; de skiplink zelf heeft wel een zichtbare focus.

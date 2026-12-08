@@ -8,10 +8,9 @@ import { loadPlanningData } from '../state.js';
 import { computeNeeds, buildList } from '../list/buildList.js';
 import { setProductChoice, setOwnPrice, clearOwnPrice, parseOwnPrice } from '../list/userPrices.js';
 import { topOptions } from '../list/topOptions.js';
-import { euro, formatAmount, freshnessShort, formatDate, unitPriceText } from '../format.js';
+import { euro, formatAmount, freshnessShort, formatDate, unitPriceText, amountInput } from '../format.js';
 
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const amountInput = (n) => n.toFixed(2).replace('.', ',');
 
 export function renderListView(container, { store }) {
   const view = h('section', { class: 'view list-view' }, pageHead('Boodschappen'), ...skeleton(48, 320, 220));
@@ -153,6 +152,8 @@ export function renderListView(container, { store }) {
               { class: 'pill' },
               h('input', {
                 type: 'checkbox',
+                name: 'in-huis',
+                value: p.ingId,
                 checked: p.have,
                 onchange: (e) => {
                   const have = state.getPantry();
@@ -181,7 +182,7 @@ export function renderListView(container, { store }) {
       h(
         'label',
         { class: 'item-main' },
-        h('input', { type: 'checkbox', class: 'check', checked, 'aria-label': `${item.name}, ${formatAmount(item.need, item.unit)}${checked ? ', in je mandje' : ''}`, onchange: (e) => toggle(el, item, e.target.checked) }),
+        h('input', { type: 'checkbox', class: 'check', name: 'afgevinkt', value: item.ingId, checked, 'aria-label': `${item.name}, ${formatAmount(item.need, item.unit)}${checked ? ', in je mandje' : ''}`, onchange: (e) => toggle(el, item, e.target.checked) }),
         h(
           'span',
           { class: 'item-text' },
@@ -323,7 +324,7 @@ export function renderListView(container, { store }) {
               },
             }, 'Terug naar winkelprijs'),
         ),
-        h('p', { class: 'muted small' }, 'Jouw prijs blijft alleen op dit toestel. Er wordt niets verstuurd.'),
+        h('p', { class: 'muted small' }, 'Jouw prijs blijft alleen op dit toestel. Weekmand verstuurt niets.'),
       ),
     );
   }

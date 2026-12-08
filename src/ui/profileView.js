@@ -26,6 +26,7 @@ import recipes from '../data/recipes.json';
 import ingredients from '../data/ingredients.json';
 import { profileInsights } from '../planner/insights.js';
 import { h, toast } from './dom.js';
+import { amountInput } from '../format.js';
 import { iconMarkup } from './icons.js';
 
 const SAVE_DELAY_MS = 350;
@@ -251,7 +252,7 @@ function setChecks(form, name, values) {
 }
 
 function formatEuroInput(amount) {
-  return Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace('.', ',');
+  return amountInput(amount, { trimWhole: true });
 }
 
 // ---------------------------------------------------------------------------
@@ -293,9 +294,9 @@ function template({ wizard, persistent }) {
          <div class="banner banner-warn" style="margin:0">${iconMarkup('alert')}<div class="banner-body"><p><strong>Controleer altijd het etiket.</strong> Weekmand filtert op de ingrediënten van zijn recepten, maar productdata kan onvolledig zijn en producten kunnen sporen bevatten.</p></div></div>
        </div>
        <div>
-         <label class="label" for="pf-dislikes">Dit lust ik niet</label>
-         <span class="hint" id="pf-dislikes-hint">Scheid met komma's. Ook groepen werken, zoals "vis" of "vlees".</span>
-         <textarea id="pf-dislikes" name="dislikes" rows="2" autocomplete="off" placeholder="bijv. champignons, koriander" aria-describedby="pf-dislikes-hint"></textarea>
+         <label class="label" for="pf-dislikes">Wat je niet lust</label>
+         <span class="hint" id="pf-dislikes-hint">Scheid met komma’s. Ook groepen werken, zoals “vis” of “vlees”.</span>
+         <textarea id="pf-dislikes" name="dislikes" rows="2" autocomplete="off" placeholder="bijv. champignons, koriander…" aria-describedby="pf-dislikes-hint"></textarea>
          <div id="pf-dislike-tags" class="tags" aria-live="polite"></div>
        </div>
      </div>`,
@@ -326,7 +327,7 @@ function template({ wizard, persistent }) {
        <label class="label" for="pf-budget">Weekbudget voor boodschappen</label>
        <span class="hint" id="pf-budget-hint">Voor alle boodschappen van de week, ook ontbijt en lunch als je die aanzet.</span>
        <div class="money"><span aria-hidden="true">€</span>
-         <input id="pf-budget" class="input" name="weeklyBudget" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="75" aria-describedby="pf-budget-hint pf-budget-error" />
+         <input id="pf-budget" class="input" name="weeklyBudget" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="bijv. 75…" aria-describedby="pf-budget-hint pf-budget-error" />
        </div>
        <p id="pf-budget-error" class="error" aria-live="polite"></p>
      </div>
@@ -336,7 +337,7 @@ function template({ wizard, persistent }) {
   if (wizard) {
     return `
       <div class="wizard-hero hero">
-        <img class="hero-logo" src="./icons/icon.svg" alt="" />
+        <img class="hero-logo" src="./icons/icon.svg" alt="" width="84" height="84" />
         <h1>Welkom bij Weekmand</h1>
         <p>Je weekmenu en boodschappenlijst in één keer klaar, afgestemd op jouw huishouden en budget.</p>
         <ul class="features">
@@ -359,14 +360,14 @@ function template({ wizard, persistent }) {
   }
 
   return `
-    <div class="page-head"><div><h1 class="page-title">Profiel</h1><p class="page-sub">Wijzigingen worden automatisch bewaard.</p></div></div>
+    <div class="page-head"><div><h1 class="page-title">Profiel</h1><p class="page-sub">Weekmand bewaart je wijzigingen meteen.</p></div></div>
     ${warnStorage}
     ${insightCard}
     <form novalidate>
       ${sections.map((html, i) => `<h2 class="section-title">${STEPS[i].title}</h2>${html}`).join('')}
     </form>
     <div class="stack">
-      <a class="btn btn-tonal btn-block" href="#/menu">Naar mijn weekmenu</a>
+      <a class="btn btn-tonal btn-block" href="#/menu">Naar je weekmenu</a>
       <button type="button" id="pf-reset" class="btn btn-ghost btn-block">Profiel wissen en opnieuw beginnen</button>
     </div>`;
 }
@@ -377,7 +378,7 @@ function stepper({ name, label, limits, hint }) {
       <label class="label" for="pf-${name}">${label}</label>
       <span class="stepper">
         <button type="button" data-step="-1" data-for="${name}" aria-label="${label}: één minder">${iconMarkup('minus', 18)}</button>
-        <input id="pf-${name}" name="${name}" type="number" inputmode="numeric" min="${limits.min}" max="${limits.max}" step="1"${hint ? ` aria-describedby="pf-${name}-hint"` : ''} />
+        <input id="pf-${name}" name="${name}" type="number" inputmode="numeric" autocomplete="off" min="${limits.min}" max="${limits.max}" step="1"${hint ? ` aria-describedby="pf-${name}-hint"` : ''} />
         <button type="button" data-step="1" data-for="${name}" aria-label="${label}: één meer">${iconMarkup('plus', 18)}</button>
       </span>
       ${hint ? `<span class="hint" id="pf-${name}-hint">${hint}</span>` : ''}

@@ -103,7 +103,7 @@ export async function geocode(query, fetchFn = fetch) {
   }
   if (!res.ok) throw new NearbyError('network', 'OpenStreetMap is even niet bereikbaar. Probeer het zo nog eens.');
   const [hit] = await res.json();
-  if (!hit) throw new NearbyError('notfound', `"${q}" niet gevonden. Probeer een postcode zoals 3511 AB.`);
+  if (!hit) throw new NearbyError('notfound', `“${q}” niet gevonden. Probeer een postcode zoals 3511 AB.`);
   return { lat: Number(hit.lat), lon: Number(hit.lon) };
 }
 
@@ -151,17 +151,17 @@ export function permissionHelp(userAgent = navigator.userAgent) {
   if (/iPhone|iPad|iPod/i.test(userAgent)) {
     return [
       'Open Instellingen › Privacy en beveiliging › Locatievoorzieningen en zet die aan.',
-      'Kies in dezelfde lijst je browser (bijv. "Safari-websites") en zet toegang op "Bij gebruik van app" of "Vraag".',
-      'In Safari: tik in de adresbalk op "aA" › Website-instellingen › Locatie › "Vraag".',
-      'Kom terug naar Weekmand en tik nog eens op "Gebruik mijn locatie".',
+      'Kies in dezelfde lijst je browser (bijv. “Safari-websites”) en zet toegang op “Bij gebruik van app” of “Vraag”.',
+      'In Safari: tik in de adresbalk op “aA” › Website-instellingen › Locatie › “Vraag”.',
+      'Kom terug naar Weekmand en tik nog eens op “Gebruik je locatie”.',
     ];
   }
   if (/Android/i.test(userAgent)) {
     return [
       'Tik in Chrome op het icoon links van het webadres › Machtigingen › Locatie › Toestaan.',
       'Staat locatie uit op je telefoon? Veeg het snelmenu omlaag en zet Locatie aan.',
-      'Kom terug naar Weekmand en tik nog eens op "Gebruik mijn locatie".',
+      'Kom terug naar Weekmand en tik nog eens op “Gebruik je locatie”.',
     ];
   }
-  return ['Klik op het icoon links van het webadres en sta Locatie toe voor deze site.', 'Tik daarna nog eens op "Gebruik mijn locatie".'];
+  return ['Klik op het icoon links van het webadres en sta Locatie toe voor deze site.', 'Tik daarna nog eens op “Gebruik je locatie”.'];
 }

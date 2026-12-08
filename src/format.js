@@ -2,6 +2,22 @@
 
 const EURO = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' });
 const ONE_DECIMAL = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+const INPUT_CENTS = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+const INPUT_WHOLE = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0, useGrouping: false });
+const KM = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/**
+ * Bedrag zoals je het in een invoerveld typt: 2.5 → "2,50", zonder euroteken en zonder punt voor
+ * duizendtallen. Met `trimWhole` wordt een heel bedrag kort geschreven: 80 → "80".
+ */
+export function amountInput(amount, { trimWhole = false } = {}) {
+  return trimWhole && Number.isInteger(amount) ? INPUT_WHOLE.format(amount) : INPUT_CENTS.format(amount);
+}
+
+/** Afstand in kilometers: 0.43 → "0,4 km". */
+export function formatKm(km) {
+  return `${KM.format(km)} km`;
+}
 
 /** 3.5 → "€ 3,50" (met een vaste spatie, zodat € en bedrag niet over twee regels breken) */
 export function euro(amount) {

@@ -112,7 +112,7 @@ export function renderMenuView(container, { store }) {
     if (!menu) {
       setContent(view, 
         pageHead('Deze week'),
-        h('div', { class: 'card empty' }, h('div', { class: 'emoji', 'aria-hidden': 'true' }, '🍽️'), h('h2', {}, 'Klaar voor je weekmenu?'), h('p', {}, `Weekmand kiest ${profile.dinnersPerWeek} avondmaaltijden die bij je passen.`), h('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', onclick: () => newMenu() }, 'Maak mijn weekmenu')),
+        h('div', { class: 'card empty' }, h('div', { class: 'emoji', 'aria-hidden': 'true' }, '🍽️'), h('h2', {}, 'Klaar voor je weekmenu?'), h('p', {}, `Weekmand kiest ${profile.dinnersPerWeek} avondmaaltijden die bij je passen.`), h('button', { type: 'button', class: 'btn btn-primary btn-lg btn-block', onclick: () => newMenu() }, 'Maak je weekmenu')),
       );
       return;
     }

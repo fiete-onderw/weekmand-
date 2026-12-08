@@ -104,7 +104,7 @@ describe('normalizeProfile', () => {
 
 describe('budgetError', () => {
   it('geeft een duidelijke melding bij lege of foute invoer', () => {
-    expect(budgetError('')).toBe('Vul je weekbudget in.');
+    expect(budgetError('')).toBe('Vul je weekbudget in, bijvoorbeeld 75.');
     expect(budgetError('abc')).toMatch(/geen geldig bedrag/);
     expect(budgetError('2')).toMatch(/tussen/);
   });
