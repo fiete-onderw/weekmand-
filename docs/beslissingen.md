@@ -66,3 +66,26 @@ De gebruiker vroeg om alle fases door te bouwen; deze twee open vragen zijn besl
 **Oplossing:** locatievraag direct bij de tik; vooraf controleren of locatie geblokkeerd is en dan stap-voor-stap uitleg (iPhone / Android / computer); **zoeken op postcode of plaats** (Nominatim van OpenStreetMap) als alternatief zonder toestemming; bij een drukke server één keer opnieuw proberen; laatst gevonden winkels worden onthouden (alleen namen en afstanden, géén locatie).
 
 **Recepten:** 47 snelle recepten erbij (nu 114; 36 van ≤ 15 min, 80 van ≤ 20 min, ook 10 vegan ≤ 15 min). Tijden van twijfelgevallen zijn getoetst aan online recepten (Allerhande, Plus, Conimex, Verstegen); gerechten die daar 25+ min bleken (shakshuka, rode linzensoep, pad thai) zijn vervangen of vereenvoudigd. Tekst is zelf geschreven. Simulatie: 160 weekmenu's (4 diëten × 15/20 min × 20) zonder lege dag, te lange kooktijd of herhaling.
+
+## 2026-12-08: Eigen prijs-scraper (fase 2 van "prijzen-en-ontwerp")
+
+**Gebouwd:** `scripts/scrapers/` met één configuratiebestand (`config.mjs`, schakelaar en reden per bron), de harde regels van `verantwoord-scrapen` als code (`lib.mjs`: eerlijke User-Agent `WeekmandBot/0.1`, robots.txt bij elke run, 2,5 s pauze, nooit parallel, maximaal 200 productpagina's per keten, stoppen bij 401/403/429/451, blokkadepagina of 3 fouten op rij), een algemene parser voor JSON-LD en meta-tags (`parse.mjs`), één bestand per keten en `run.mjs`. Uitvoer in Checkjebon-formaat `{ n, l, p, s }` met bron en datum; `prepare-data.mjs` kiest per keten de bron met de nieuwste prijsdatum en laat de vorige geslaagde scraperrun staan als een run mislukt. De matching (`match.js`) is niet aangepast.
+
+**Route:** we zoeken niet op de sites, maar verversen alleen bekende productpagina's die bij onze ingrediënten horen (links uit Checkjebon, maximaal 2 per ingrediënt). Dat is de lichtste openbare route.
+
+**Workflow:** de scraper draait alleen bij het dagelijkse schema en bij handmatig starten (`workflow_dispatch`, met de invoer `verken` en `ketens`), met `continue-on-error`. Rapport en ruwe antwoorden gaan als artifact mee. Deze sessie kon de supermarktsites en de artifact-opslag niet bereiken; de fixtures in `tests/fixtures/` zijn daarom ingekorte stukken van echte antwoorden uit het log van de runs (bron en run staan in elk bestand).
+
+**Testruns:** 48097884594 (alle zes, verkenning), 48098921528 (Dirk, DekaMarkt, Vomar), 48099530839 (Vomar). Maximaal 3 per keten, zoals afgesproken.
+
+| Keten | robots.txt | Voorwaarden | Uitkomst |
+|---|---|---|---|
+| Albert Heijn | **HTTP 403** voor WeekmandBot (niet te lezen) | niet bereikt | **Uit.** Weerstand bij de eerste aanvraag (regel 6). Niet omzeild. |
+| Dirk | productpagina's toegestaan | `dirk.nl/algemene-voorwaarden` verbiedt "via robots … te spideren, scrapen, doorzoeken" en het "herhaald en systematisch opvragen en hergebruiken" van inhoud | **Uit.** Parser werkte (3 van 3 prijzen via JSON-LD), maar de voorwaarden verbieden het: harde grens. |
+| PLUS | productpagina's toegestaan | niet gevonden | **Uit.** Pagina's zijn een lege JavaScript-schil zonder prijs of gestructureerde data. De interne API nabootsen mag niet (regel 1 en 4). |
+| DekaMarkt | productpagina's toegestaan | algemene voorwaarden en disclaimer gelezen: geen expliciet verbod gevonden, wel "alle rechten van intellectuele eigendom" voorbehouden | **Uit.** De bekende productlinks geven allemaal "Het artikel is niet gevonden"; de site heeft een nieuwe structuur (`/producten/<categorie>`). Een zwaardere route (categoriepagina's doorlopen) is bewust niet gebouwd. |
+| Hoogvliet | productpagina's toegestaan | `hoogvliet.com/algemene-voorwaarden`: "Het is niet toegestaan om zonder toestemming … de op de websites vermelde informatie te verveelvoudigen, openbaar te maken en/of te bewerken, behalve voor persoonlijk gebruik." | **Uit.** Technisch werkt het (prijs via JSON-LD), maar Weekmand maakt prijzen openbaar: eerst toestemming nodig. |
+| Vomar | productpagina's toegestaan | geen voorwaardenpagina gevonden (alleen klantenservice en privacyverklaring) | **Uit.** In run 1 werkte de parser op de echte pagina (prijs uit de beschrijving), maar in run 2 en 3 verbrak de server 3 verbindingen op rij en stopte de scraper. Voorwaarden eerst handmatig controleren. |
+
+**Gevolg:** voor alle ketens blijft Checkjebon voorlopig de bron. De scraper staat klaar: zodra een supermarkt toestemming geeft (of de voorwaarden het toelaten), is het `enabled: true` zetten in `config.mjs`.
+
+**Kleine keuzes:** een 404 (product bestaat niet meer) telt niet als weerstand, maar wel als "niet gevonden" in het rapport. robots.txt die niet met HTTP 200 terugkomt, telt als "niet op te halen" (keten overslaan), ook bij 404. De drempel van 70% en de "3× hoger of lager"-controle vergelijken met de vorige geslaagde run (in `meta.json`) en met de Checkjebon-prijs van hetzelfde product.
