@@ -14,6 +14,15 @@ on:
   push:
     branches: ['**']
   workflow_dispatch: # handmatig starten via het tabblad Actions
+    inputs:
+      verken:
+        description: 'Scraper alleen laten verkennen (robots.txt, voorwaarden, 3 voorbeeldpagina''s)'
+        type: boolean
+        default: false
+      ketens:
+        description: 'Alleen deze ketens scrapen, gescheiden door komma''s (leeg = alle)'
+        type: string
+        default: ''
   schedule:
     - cron: '23 7 * * *' # dagelijks om 07:23 UTC (Checkjebon werkt rond 06:00-07:00 UTC bij)
 
@@ -45,6 +54,32 @@ jobs:
 
       - name: Tests draaien
         run: npm test
+
+      # De eigen scraper draait alleen bij het dagelijkse schema en bij handmatig starten,
+      # nooit bij een gewone push. Mislukt hij, dan gaat het publiceren gewoon door
+      # met de vorige data (continue-on-error). Regels: .claude/skills/verantwoord-scrapen.
+      - name: Prijzen ophalen bij supermarkten (eigen scraper)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        timeout-minutes: 90
+        env:
+          VERKEN: ${{ inputs.verken }}
+          KETENS: ${{ inputs.ketens }}
+        run: |
+          export PREV_DATA_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/data/"
+          ARGS=""
+          if [ "$VERKEN" = "true" ]; then ARGS="--verken"; fi
+          if [[ "$KETENS" =~ ^[a-z,]+$ ]]; then ARGS="$ARGS --ketens=$KETENS"; fi
+          node scripts/scrapers/run.mjs $ARGS
+
+      - name: Scraper-rapport en ruwe antwoorden bewaren
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@v7
+        with:
+          name: scraper-rapport
+          path: scraped/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Prijsdata ophalen en verwerken (Checkjebon)
         run: |

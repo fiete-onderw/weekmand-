@@ -13,6 +13,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { SOURCES, ORDER, MAX_PRODUCT_REQUESTS, PRODUCTS_PER_INGREDIENT } from './config.mjs';
 import { parseRobots, isAllowed, createPoliteClient, validPrice, enoughProducts, suspiciousChange } from './lib.mjs';
+import { jsonLdBlocks } from './parse.mjs';
 import { findCandidates } from '../../src/matching/match.js';
 
 const CHECKJEBON_URL = 'https://raw.githubusercontent.com/supermarkt/checkjebon/main/data/supermarkets.json';
@@ -21,6 +22,7 @@ const RAW_PER_CHAIN = 5;
 const args = process.argv.slice(2);
 const explore = args.includes('--verken');
 const only = (args.find((a) => a.startsWith('--ketens=')) ?? '').slice(9).split(',').filter(Boolean);
+const localCheckjebon = (args.find((a) => a.startsWith('--checkjebon=')) ?? '').slice(13); // alleen voor lokaal testen
 
 const modules = Object.fromEntries(
   await Promise.all(ORDER.map(async (id) => [id, (await import(`./${id}.mjs`)).default])),
@@ -61,7 +63,7 @@ function termsSentences(html) {
 
 async function main() {
   mkdirSync(new URL('raw/', OUT), { recursive: true });
-  const checkjebon = await fetchJson(CHECKJEBON_URL);
+  const checkjebon = localCheckjebon ? JSON.parse(readFileSync(localCheckjebon, 'utf8')) : await fetchJson(CHECKJEBON_URL);
   if (!checkjebon) throw new Error('Checkjebon-data niet op te halen; zonder bekende links kunnen we niets verversen.');
   const ingredients = JSON.parse(readFileSync(new URL('../../src/data/ingredients.json', import.meta.url), 'utf8'));
   const prevBase = process.env.PREV_DATA_URL ?? null;
@@ -127,6 +129,11 @@ async function main() {
         if (res.body) writeFileSync(new URL(`product-${i}.html`, rawDir), res.body);
         const parsed = res.status === 200 ? modules[id].parse(res.body) : null;
         entry.notes.push(`product ${i}: HTTP ${res.status ?? res.error} ${parsed ? `prijs ${parsed.price} via ${parsed.via}` : 'geen prijs gevonden'} (${res.body?.length ?? 0} tekens, json-ld: ${/application\/ld\+json/i.test(res.body ?? '')})`);
+        // Voor het bouwen van fixtures: gestructureerde data en prijs-achtige stukjes in het log.
+        console.log(`\n--- VOORBEELD ${id} product ${i} ${url} HTTP ${res.status}`);
+        console.log('JSON-LD:', JSON.stringify(jsonLdBlocks(res.body ?? '')).slice(0, 2500));
+        console.log('META:', [...String(res.body ?? '').matchAll(/<meta[^>]*(?:price|og:title)[^>]*>/gi)].map((m) => m[0]).join(' ').slice(0, 800));
+        console.log('PRIJS-ACHTIG:', [...String(res.body ?? '').matchAll(/.{0,80}(?:"price"|€\s?\d|price&quot;).{0,80}/gi)].slice(0, 6).map((m) => m[0]).join(' | ').slice(0, 1500));
       }
       finish(client.state.stopped ? 'gestopt' : 'verkend');
       continue;
