@@ -93,7 +93,7 @@ Tik op een prijs in de lijst om hem aan te passen (bijvoorbeeld 2,49; alleen bed
 ## Bronnen en licenties
 
 - Prijsdata: [Checkjebon](https://github.com/supermarkt/checkjebon), MIT-licentie, © 2022 supermarkt.
-- Lettertype: [Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible), © 2020 Braille Institute of America, SIL Open Font License (zie `src/assets/fonts/OFL.txt`).
+- Lettertype: [Atkinson Hyperlegible](https://github.com/google/fonts/tree/main/ofl/atkinsonhyperlegible), © 2020 Braille Institute of America, SIL Open Font License (zie `src/assets/fonts/OFL.txt`).
 - Winkels in de buurt: © [OpenStreetMap](https://www.openstreetmap.org/copyright)-bijdragers (ODbL), via de Overpass API.
 - Recepten: zelf geschreven voor Weekmand.
 
