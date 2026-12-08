@@ -36,7 +36,7 @@ def context(browser, scheme):
     page.goto(URL)
     page.evaluate("([p, w]) => { localStorage.setItem('weekmand:profiel', p); localStorage.setItem('weekmand:winkels', w); }", [json.dumps(PROFIEL), json.dumps(WINKELS)])
     page.goto(URL + "#/menu")
-    page.locator("article.day").first.wait_for()  # menu wordt vanzelf gemaakt
+    page.locator("article.week-row").first.wait_for()  # menu wordt vanzelf gemaakt
     return ctx, page
 
 
@@ -63,7 +63,7 @@ with sync_playwright() as p:
 
     # ---------------- Licht ----------------
     ctx, page = context(browser, "light")
-    menu_total_before = page.locator(".summary .big-number").inner_text()
+    menu_total_before = page.locator(".receipt-total .amount").inner_text()
     page.goto(URL + "#/lijst")
     page.locator(".bon .item").first.wait_for()
     page.wait_for_timeout(300)
@@ -117,8 +117,8 @@ with sync_playwright() as p:
 
     # Telt mee in de menuplanner
     page.goto(URL + "#/menu")
-    page.locator(".summary .big-number").wait_for()
-    menu_total_after = page.locator(".summary .big-number").inner_text()
+    page.locator(".receipt-total .amount").wait_for()
+    menu_total_after = page.locator(".receipt-total .amount").inner_text()
     assert menu_total_after != menu_total_before, (menu_total_before, menu_total_after)
     ok(f"eigen prijs telt mee in het menu: {menu_total_before} → {menu_total_after}")
     page.goto(URL + "#/lijst")
