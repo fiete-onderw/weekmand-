@@ -19,6 +19,21 @@ export function isVerified(option) {
 }
 
 /**
+ * Eén status per prijs, voor op de lijst:
+ * - 'geschat'       geen echt product, alleen een schatting
+ * - 'verouderd'     prijs ouder dan 60 dagen (rustige waarschuwing)
+ * - 'controleer'    product past misschien niet (onzekere match)
+ * - 'gecontroleerd' zekere match én actuele prijs
+ * - 'oud'           zekere match, prijs 2 tot 8 weken oud (of datum onbekend)
+ */
+export function priceStatus(option) {
+  if (!option || option.estimated) return 'geschat';
+  if (option.age === 'verouderd') return 'verouderd';
+  if (!option.confident) return 'controleer';
+  return isVerified(option) ? 'gecontroleerd' : 'oud';
+}
+
+/**
  * @param {object} input
  * @param {Array<{id:string,name:string,base:string,source?:{name:string},lastChanged?:string,products:Record<string,Array>}>} input.chains  gekozen ketens
  * @param {Record<string,number>} [input.fallback]  geschatte prijs per eenheid (mediaan van alle ketens)

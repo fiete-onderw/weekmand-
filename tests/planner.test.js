@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createContext, planWeek, replaceDay, scoreRecipe, exclusionReason, explainMenu, rankCandidates } from '../src/planner/planner.js';
-import { createPriceIndex, isVerified } from '../src/list/pricing.js';
+import { createPriceIndex, isVerified, priceStatus } from '../src/list/pricing.js';
 import { computeNeeds, buildList, createCostFn } from '../src/list/buildList.js';
 import { createDefaultProfile, normalizeProfile } from '../src/profile.js';
 
@@ -208,6 +208,18 @@ describe('prijzen en budget', () => {
     expect(outdated.age).toBe('verouderd');
     expect(isVerified(outdated)).toBe(false); // zekere match, maar verouderde prijs
     expect(isVerified(fresh.best('ui', 2))).toBe(false); // geschat is nooit gecontroleerd
+  });
+
+  it('geeft elke prijs één status', () => {
+    const today = new Date('2026-12-08T12:00:00');
+    const at = (lastChanged) => createPriceIndex({ chains: [{ ...CHAIN, lastChanged }], fallback: { ui: 0.2 }, today });
+    expect(priceStatus(at('2026-12-01').best('kipfilet', 300))).toBe('gecontroleerd');
+    expect(priceStatus(at('2026-10-20').best('kipfilet', 300))).toBe('oud');
+    expect(priceStatus(at('2025-11-13').best('kipfilet', 300))).toBe('verouderd');
+    expect(priceStatus(at('2026-12-01').best('ui', 2))).toBe('geschat');
+    const unsure = createPriceIndex({ chains: [{ ...CHAIN, lastChanged: '2026-12-01', products: { tofu: [CHAIN.products.tofu[1]] } }], today });
+    expect(priceStatus(unsure.best('tofu', 375))).toBe('controleer');
+    expect(priceStatus(null)).toBe('geschat');
   });
 
   it('respecteert de keuze van de gebruiker', () => {
