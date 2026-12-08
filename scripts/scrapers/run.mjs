@@ -109,7 +109,9 @@ async function main() {
       // 2a. Voorwaarden zoeken via links op de homepage (alleen als robots.txt het toestaat).
       if (isAllowed(robots, '/')) {
         const home = await client.get(source.origin + '/');
-        const links = [...String(home.body ?? '').matchAll(/href=["']([^"'#]*(?:voorwaarden|disclaimer|juridisch|copyright)[^"'#]*)["']/gi)].map((m) => new URL(m[1], source.origin).href);
+        const hrefs = [...String(home.body ?? '').matchAll(/href=["']([^"'#]+)["']/gi)].map((m) => m[1]);
+        entry.serviceLinks = [...new Set(hrefs.filter((h) => /voorwaard|disclaimer|juridisch|copyright|klantenservice|privacy|service/i.test(h)))].slice(0, 15);
+        const links = entry.serviceLinks.filter((h) => /voorwaard|disclaimer|juridisch|copyright/i.test(h)).map((h) => new URL(h, source.origin).href);
         // Niet gevonden op de homepage? Dan een paar gangbare adressen proberen.
         const guesses = ['/disclaimer', '/voorwaarden', '/algemene-voorwaarden', '/gebruiksvoorwaarden'].map((p) => source.origin + p);
         entry.termsLinks = [...new Set([...links, ...guesses])].slice(0, 4);
@@ -195,6 +197,7 @@ async function main() {
     for (const s of e.suspicious) md.push(`- twijfelachtig: ${s}`);
     for (const [k, v] of Object.entries(e)) if (k.startsWith('voorwaarden ')) md.push(`- ${k}:`, ...v.map((x) => `  > ${x}`));
     if (e.termsLinks) md.push(`- geprobeerde voorwaarden: ${e.termsLinks.join(', ')}`);
+    if (e.serviceLinks) md.push(`- service-links op de homepage: ${e.serviceLinks.join(', ') || 'geen'}`);
     if (e.productLinkSamples) md.push(`- voorbeelden van productlinks op de homepage: ${e.productLinkSamples.join(', ') || 'geen'}`);
     md.push('');
   }

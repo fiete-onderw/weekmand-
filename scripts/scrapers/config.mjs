@@ -23,7 +23,8 @@ export const SOURCES = {
     productBase: 'https://www.ah.nl/producten/product/',
   },
   dirk: {
-    enabled: true,
+    enabled: false,
+    reason: 'Algemene voorwaarden (dirk.nl/algemene-voorwaarden) verbieden robots, spideren en scrapen, en het systematisch opvragen en hergebruiken van inhoud.',
     name: 'Dirk',
     origin: 'https://www.dirk.nl',
     productBase: 'https://www.dirk.nl/boodschappen/x/x/x/',
@@ -36,7 +37,8 @@ export const SOURCES = {
     productBase: 'https://www.plus.nl/product/',
   },
   dekamarkt: {
-    enabled: true,
+    enabled: false,
+    reason: 'Bekende productlinks werken niet meer ("artikel niet gevonden"); een lichte route via productpagina\'s bestaat niet.',
     name: 'DekaMarkt',
     origin: 'https://www.dekamarkt.nl',
     productBase: 'https://www.dekamarkt.nl/boodschappen/x/x/x/',
