@@ -102,17 +102,6 @@ export function banner(kind, text, link = null) {
   );
 }
 
-/** Voortgangsbalk voor budget: groen onder budget, oranje bijna, rood erover. */
-export function budgetBar(total, budget) {
-  const share = budget ? total / budget : 0;
-  const level = share > 1 ? 'over' : share > 0.9 ? 'near' : 'ok';
-  return h(
-    'div',
-    { class: `budget-bar ${level}`, role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': budget || 0, 'aria-valuenow': Math.round(total), 'aria-label': 'Weekkosten ten opzichte van budget' },
-    h('span', { style: `width:${Math.min(100, Math.round(share * 100))}%` }),
-  );
-}
-
 /** Gekleurd vakje met de beginletters van een keten (geen echte logo's). */
 export function avatar(name) {
   const words = name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
