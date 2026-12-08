@@ -22,14 +22,25 @@ export function createStore(backend = detectLocalStorage()) {
     /** true als gegevens bewaard blijven na herladen. */
     isPersistent: available,
 
-    /** Haalt data op. Geeft null als er niets is, de data kapot is, of de versie niet klopt. */
-    load(key, version) {
+    /**
+     * Haalt data op. Geeft null als er niets is, de data kapot is, of de versie niet klopt.
+     * `migrate` zet oudere versies om: { 1: (dataV1) => dataV2, 2: (dataV2) => dataV3, … }.
+     * Na een geslaagde omzetting wordt de nieuwe versie meteen bewaard.
+     */
+    load(key, version, { migrate = {} } = {}) {
       try {
         const text = target.getItem(PREFIX + key);
         if (text === null) return null;
         const envelope = JSON.parse(text);
-        if (!envelope || envelope.version !== version) return null;
-        return { data: envelope.data, savedAt: envelope.savedAt ?? null };
+        if (!envelope || typeof envelope.version !== 'number') return null;
+        let { data, version: v } = envelope;
+        while (v < version && typeof migrate[v] === 'function') {
+          data = migrate[v](data);
+          v++;
+        }
+        if (v !== version) return null;
+        if (envelope.version !== version) this.save(key, version, data);
+        return { data, savedAt: envelope.savedAt ?? null };
       } catch {
         return null; // kapotte JSON of geblokkeerde opslag: doe alsof er niets is
       }
