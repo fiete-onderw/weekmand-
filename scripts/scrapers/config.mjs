@@ -51,7 +51,8 @@ export const SOURCES = {
     productBase: 'https://www.hoogvliet.com/product/',
   },
   vomar: {
-    enabled: true,
+    enabled: false,
+    reason: 'Voorwaarden niet gevonden of gelezen, en de server verbrak in twee runs 3 verbindingen op rij. Eerst de voorwaarden handmatig controleren.',
     name: 'Vomar',
     origin: 'https://www.vomar.nl',
     productBase: 'https://www.vomar.nl/producten/',

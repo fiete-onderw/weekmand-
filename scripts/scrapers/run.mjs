@@ -63,6 +63,14 @@ function termsSentences(html) {
 
 async function main() {
   mkdirSync(new URL('raw/', OUT), { recursive: true });
+  const active = ORDER.filter((id) => SOURCES[id].enabled && (!only.length || only.includes(id)));
+  if (!active.length) {
+    const lines = ['# Scraper-rapport', '', 'Geen ingeschakelde bronnen; Checkjebon blijft voor alle ketens de bron.', ''];
+    for (const id of ORDER) lines.push(`- ${SOURCES[id].name}: uit (${SOURCES[id].reason ?? 'geen reden opgegeven'})`);
+    writeFileSync(new URL('rapport.md', OUT), lines.join('\n'));
+    console.log(lines.join('\n'));
+    return;
+  }
   const checkjebon = localCheckjebon ? JSON.parse(readFileSync(localCheckjebon, 'utf8')) : await fetchJson(CHECKJEBON_URL);
   if (!checkjebon) throw new Error('Checkjebon-data niet op te halen; zonder bekende links kunnen we niets verversen.');
   const ingredients = JSON.parse(readFileSync(new URL('../../src/data/ingredients.json', import.meta.url), 'utf8'));
