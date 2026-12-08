@@ -110,3 +110,7 @@ De gebruiker vroeg om alle fases door te bouwen; deze twee open vragen zijn besl
 **Testen:** de browsertest staat in `tests/browser/test_lijst.py` (Python Playwright, skill `webapp-testing`). In deze sessie is het Python-pakket met `pip` geïnstalleerd en is de al aanwezige Chromium gebruikt (geen extra browserdownload).
 
 **Gevonden en opgelost:** "Citroen" matchte bij AH een "Grolsch Radler citroen 0.0%"; de uitsluitwoorden van citroen zijn aangevuld (radler, bier, frisdrank, limonade, siroop, thee, water). `match.js` is niet aangepast.
+
+## 2026-12-08: Toestemming vragen aan Hoogvliet en Vomar
+
+Conceptmails en een vervolgplan staan in `docs/toestemming-mails.md`. Tot er een schriftelijk "ja" is, blijven beide bronnen uit (`enabled: false`); geen antwoord telt als geen toestemming.
