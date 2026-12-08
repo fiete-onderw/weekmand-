@@ -57,7 +57,7 @@ export function targetsFor(chainProducts, ingredients, perIngredient = PRODUCTS_
 /** Zinnen uit de voorwaarden die iets zeggen over geautomatiseerd verzamelen. */
 function termsSentences(html) {
   const text = String(html).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
-  const re = /scrap|robot|spider|crawler|geautomatiseerd|automatisch|data ?mining|systematisch|databank|database|verveelvoudig|kopi[eë]ren|hergebruik/i;
+  const re = /scrap|robot|spider|crawler|geautomatiseerd|data ?mining|systematisch|databank|database|verveelvoudig|kopi[eë]ren|hergebruik|openbaar (te )?maken|toestemming|auteursrecht|intellectuele/i;
   return text.split(/(?<=[.!?])\s+/).filter((s) => re.test(s)).slice(0, 8).map((s) => s.slice(0, 400));
 }
 
@@ -79,7 +79,7 @@ async function main() {
     report.push(entry);
     const rawDir = new URL(`raw/${id}/`, OUT);
     mkdirSync(rawDir, { recursive: true });
-    const client = createPoliteClient({ maxRequests: explore ? 6 : MAX_PRODUCT_REQUESTS });
+    const client = createPoliteClient({ maxRequests: explore ? 8 : MAX_PRODUCT_REQUESTS });
     const finish = (status) => {
       entry.status = status;
       entry.requests = client.state.requests;
@@ -109,12 +109,17 @@ async function main() {
       // 2a. Voorwaarden zoeken via links op de homepage (alleen als robots.txt het toestaat).
       if (isAllowed(robots, '/')) {
         const home = await client.get(source.origin + '/');
-        const links = [...String(home.body ?? '').matchAll(/href=["']([^"'#]*(?:voorwaarden|disclaimer|gebruiksvoorwaarden)[^"'#]*)["']/gi)].map((m) => new URL(m[1], source.origin).href);
-        entry.termsLinks = [...new Set(links)].slice(0, 4);
-        for (const [i, link] of entry.termsLinks.slice(0, 2).entries()) {
+        const links = [...String(home.body ?? '').matchAll(/href=["']([^"'#]*(?:voorwaarden|disclaimer|juridisch|copyright)[^"'#]*)["']/gi)].map((m) => new URL(m[1], source.origin).href);
+        // Niet gevonden op de homepage? Dan een paar gangbare adressen proberen.
+        const guesses = ['/disclaimer', '/voorwaarden', '/algemene-voorwaarden', '/gebruiksvoorwaarden'].map((p) => source.origin + p);
+        entry.termsLinks = [...new Set([...links, ...guesses])].slice(0, 4);
+        // Hoe zien productlinks er nu uit? (handig als oude links niet meer werken)
+        entry.productLinkSamples = [...new Set([...String(home.body ?? '').matchAll(/href=["'](\/(?:boodschappen|producten|product)\/[^"'#?]+)["']/gi)].map((m) => m[1]))].slice(0, 5);
+        for (const [i, link] of entry.termsLinks.entries()) {
           if (!isAllowed(robots, new URL(link).pathname)) continue;
-          const t = await client.get(link);
-          if (t.body) writeFileSync(new URL(`voorwaarden-${i}.html`, rawDir), t.body);
+            const t = await client.get(link);
+          if (t.status !== 200) continue;
+          writeFileSync(new URL(`voorwaarden-${i}.html`, rawDir), t.body);
           entry[`voorwaarden ${link}`] = termsSentences(t.body ?? '');
         }
       }
@@ -189,7 +194,8 @@ async function main() {
     for (const n of e.notes) md.push(`- ${n}`);
     for (const s of e.suspicious) md.push(`- twijfelachtig: ${s}`);
     for (const [k, v] of Object.entries(e)) if (k.startsWith('voorwaarden ')) md.push(`- ${k}:`, ...v.map((x) => `  > ${x}`));
-    if (e.termsLinks) md.push(`- links naar voorwaarden: ${e.termsLinks.join(', ') || 'geen gevonden'}`);
+    if (e.termsLinks) md.push(`- geprobeerde voorwaarden: ${e.termsLinks.join(', ')}`);
+    if (e.productLinkSamples) md.push(`- voorbeelden van productlinks op de homepage: ${e.productLinkSamples.join(', ') || 'geen'}`);
     md.push('');
   }
   writeFileSync(new URL('rapport.md', OUT), md.join('\n'));

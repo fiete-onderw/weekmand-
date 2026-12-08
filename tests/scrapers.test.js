@@ -4,6 +4,10 @@ import { readFileSync } from 'node:fs';
 import { parseRobots, isAllowed, detectBlock, validPrice, enoughProducts, suspiciousChange, createPoliteClient } from '../scripts/scrapers/lib.mjs';
 import { parseProductPage } from '../scripts/scrapers/parse.mjs';
 import { USER_AGENT, SOURCES } from '../scripts/scrapers/config.mjs';
+import dirk from '../scripts/scrapers/dirk.mjs';
+import vomar from '../scripts/scrapers/vomar.mjs';
+import hoogvliet from '../scripts/scrapers/hoogvliet.mjs';
+import dekamarkt from '../scripts/scrapers/dekamarkt.mjs';
 
 const fixture = (name) => readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8');
 
@@ -41,6 +45,24 @@ describe('productpagina lezen', () => {
 
   it('geeft null als er geen gestructureerde prijs is', () => {
     expect(parseProductPage('<html><body>€ 2,49</body></html>')).toBeNull();
+  });
+});
+
+describe('parsers per keten (echte voorbeelden uit de verkenningsrun)', () => {
+  it('Dirk: prijs uit JSON-LD met "Price" (hoofdletter)', () => {
+    expect(dirk.parse(fixture('dirk-product.html'))).toEqual({ name: '1 de Beste Rode uien', price: 1.19, via: 'json-ld' });
+  });
+
+  it('Vomar: naam en prijs uit de paginabeschrijving', () => {
+    expect(vomar.parse(fixture('vomar-product.html'))).toEqual({ name: 'Gele Uien Verpakt (2000 gram)', price: 1.95, via: 'beschrijving' });
+  });
+
+  it('Hoogvliet: prijs uit JSON-LD (bron staat uit vanwege de voorwaarden, parser blijft getest)', () => {
+    expect(hoogvliet.parse(fixture('hoogvliet-product.html'))).toEqual({ name: 'Hoogvliet Olijven knoflook', price: 2.79, via: 'json-ld' });
+  });
+
+  it('DekaMarkt: een "niet gevonden"-pagina levert geen prijs op', () => {
+    expect(dekamarkt.parse(fixture('dekamarkt-niet-gevonden.html'))).toBeNull();
   });
 });
 
@@ -110,6 +132,7 @@ describe('configuratie', () => {
   it('heeft per bron een schakelaar en een https-adres', () => {
     for (const s of Object.values(SOURCES)) {
       expect(typeof s.enabled).toBe('boolean');
+      if (!s.enabled) expect(s.reason, `${s.name}: reden bij uitgezette bron`).toBeTruthy();
       expect(s.origin).toMatch(/^https:\/\//);
       expect(s.productBase.startsWith(s.origin)).toBe(true);
     }

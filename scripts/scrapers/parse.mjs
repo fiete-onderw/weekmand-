@@ -44,7 +44,8 @@ function findProducts(node, out = []) {
 
 function offerPrice(offers) {
   for (const offer of [].concat(offers ?? [])) {
-    const p = toPrice(offer?.price ?? offer?.lowPrice ?? offer?.priceSpecification?.price);
+    // Sommige sites (zoals Dirk) schrijven "Price" met een hoofdletter.
+    const p = toPrice(offer?.price ?? offer?.Price ?? offer?.lowPrice ?? offer?.priceSpecification?.price);
     if (p) return p;
   }
   return null;

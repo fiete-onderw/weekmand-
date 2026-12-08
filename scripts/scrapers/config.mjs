@@ -16,7 +16,8 @@ export const PRODUCTS_PER_INGREDIENT = 2;
 
 export const SOURCES = {
   ah: {
-    enabled: true,
+    enabled: false,
+    reason: 'robots.txt geeft HTTP 403 aan WeekmandBot (verkenning 8 dec 2026): weerstand, dus niet scrapen.',
     name: 'Albert Heijn',
     origin: 'https://www.ah.nl',
     productBase: 'https://www.ah.nl/producten/product/',
@@ -28,7 +29,8 @@ export const SOURCES = {
     productBase: 'https://www.dirk.nl/boodschappen/x/x/x/',
   },
   plus: {
-    enabled: true,
+    enabled: false,
+    reason: 'Productpagina\'s bevatten geen prijs of gestructureerde data (alleen een JavaScript-schil); de interne API nabootsen mag niet.',
     name: 'PLUS',
     origin: 'https://www.plus.nl',
     productBase: 'https://www.plus.nl/product/',
@@ -40,7 +42,8 @@ export const SOURCES = {
     productBase: 'https://www.dekamarkt.nl/boodschappen/x/x/x/',
   },
   hoogvliet: {
-    enabled: true,
+    enabled: false,
+    reason: 'Algemene voorwaarden verbieden het verveelvoudigen en openbaar maken van website-informatie zonder toestemming.',
     name: 'Hoogvliet',
     origin: 'https://www.hoogvliet.com',
     productBase: 'https://www.hoogvliet.com/product/',
