@@ -5,17 +5,26 @@
 // voor 300 g kipfilet is een bakje van 300 g vaak beter dan een goedkope kilozak.
 
 import { CONFIDENCE } from '../matching/match.js';
+import { ageLevel } from '../format.js';
 
 /** Speling: 510 g nodig en een pak van 500 g? Dan is één pak genoeg. */
 const PACK_TOLERANCE = 0.05;
 
 /**
+ * Mag een prijs "gecontroleerd" heten? Alleen bij een zekere match ÉN een actuele prijs.
+ * Een verouderde of geschatte prijs is nooit gecontroleerd.
+ */
+export function isVerified(option) {
+  return Boolean(option && !option.estimated && option.confident === true && option.age === 'actueel');
+}
+
+/**
  * @param {object} input
- * @param {Array<{id:string,name:string,base:string,products:Record<string,Array>}>} input.chains  gekozen ketens
+ * @param {Array<{id:string,name:string,base:string,source?:{name:string},lastChanged?:string,products:Record<string,Array>}>} input.chains  gekozen ketens
  * @param {Record<string,number>} [input.fallback]  geschatte prijs per eenheid (mediaan van alle ketens)
  * @param {Record<string,{chainId:string,l:string}>} [input.overrides]  door de gebruiker gekozen producten
  */
-export function createPriceIndex({ chains = [], fallback = {}, overrides = {} }) {
+export function createPriceIndex({ chains = [], fallback = {}, overrides = {}, today = new Date() }) {
   function options(ingId, need) {
     const opts = [];
     for (const chain of chains) {
@@ -32,6 +41,9 @@ export function createPriceIndex({ chains = [], fallback = {}, overrides = {} })
           confident: known && cand.c >= CONFIDENCE.MEDIUM,
           link: cand.l ? chain.base + cand.l : null,
           estimated: false,
+          source: chain.source?.name ?? 'Checkjebon',
+          priceDate: chain.lastChanged ?? null,
+          age: ageLevel(chain.lastChanged, today),
         });
       }
     }
@@ -47,7 +59,7 @@ export function createPriceIndex({ chains = [], fallback = {}, overrides = {} })
     }
     if (opts.length) return opts[0];
     if (fallback[ingId]) {
-      return { chainId: null, chainName: null, cand: null, packs: null, cost: fallback[ingId] * need, leftover: null, confident: false, estimated: true };
+      return { chainId: null, chainName: null, cand: null, packs: null, cost: fallback[ingId] * need, leftover: null, confident: false, estimated: true, source: null, priceDate: null, age: 'onbekend' };
     }
     return null;
   }

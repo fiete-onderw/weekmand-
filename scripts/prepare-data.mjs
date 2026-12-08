@@ -12,6 +12,7 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { chainHash, decideLastChanged, chainProducts, fallbackPrices, displayName } from './prepare-lib.mjs';
 
 const SOURCE_URL = 'https://raw.githubusercontent.com/supermarkt/checkjebon/main/data/supermarkets.json';
+const CHECKJEBON = { name: 'Checkjebon', url: 'https://github.com/supermarkt/checkjebon' };
 const OUT_DIR = new URL('../public/data/', import.meta.url);
 const read = (rel) => JSON.parse(readFileSync(new URL(rel, import.meta.url), 'utf8'));
 
@@ -48,12 +49,14 @@ async function main() {
       id: chain.n,
       name: displayName(chain),
       base: chain.u,
+      source: CHECKJEBON,
       products: chainProducts(ingredients, chain.d),
     };
     let entry = {
       id: chain.n,
       name: file.name,
       base: chain.u,
+      source: CHECKJEBON,
       productCount: chain.d.length,
       hash: chainHash(chain.d),
       lastChanged: null,

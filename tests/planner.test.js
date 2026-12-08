@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { createContext, planWeek, replaceDay, scoreRecipe, exclusionReason, explainMenu, rankCandidates } from '../src/planner/planner.js';
-import { createPriceIndex } from '../src/list/pricing.js';
+import { createPriceIndex, isVerified } from '../src/list/pricing.js';
 import { computeNeeds, buildList, createCostFn } from '../src/list/buildList.js';
 import { createDefaultProfile, normalizeProfile } from '../src/profile.js';
 
@@ -195,6 +195,19 @@ describe('prijzen en budget', () => {
 
   it('verkiest een zekere match boven een goedkopere onzekere', () => {
     expect(index.best('tofu', 375).cand.l).toBe('tofu');
+  });
+
+  it('geeft bij elke optie de bron, de datum en de leeftijd van de prijs', () => {
+    const today = new Date('2026-12-08T12:00:00');
+    const fresh = createPriceIndex({ chains: [{ ...CHAIN, lastChanged: '2026-12-01', source: { name: 'Checkjebon' } }], today });
+    const old = createPriceIndex({ chains: [{ ...CHAIN, lastChanged: '2025-11-13' }], today });
+    const o = fresh.best('kipfilet', 300);
+    expect(o).toMatchObject({ source: 'Checkjebon', priceDate: '2026-12-01', age: 'actueel' });
+    expect(isVerified(o)).toBe(true);
+    const outdated = old.best('kipfilet', 300);
+    expect(outdated.age).toBe('verouderd');
+    expect(isVerified(outdated)).toBe(false); // zekere match, maar verouderde prijs
+    expect(isVerified(fresh.best('ui', 2))).toBe(false); // geschat is nooit gecontroleerd
   });
 
   it('respecteert de keuze van de gebruiker', () => {

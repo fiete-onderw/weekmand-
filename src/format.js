@@ -41,6 +41,13 @@ export function daysSince(isoDate, today = new Date()) {
   return Math.max(0, Math.round((today - then) / 86400000));
 }
 
+/** Hoe oud is een prijs? 'actueel' (≤ 14 dagen), 'oud' (≤ 60), 'verouderd' (> 60) of 'onbekend'. */
+export function ageLevel(isoDate, today = new Date()) {
+  const days = daysSince(isoDate, today);
+  if (days === null) return 'onbekend';
+  return days <= 14 ? 'actueel' : days <= 60 ? 'oud' : 'verouderd';
+}
+
 /**
  * Hoe vers zijn de prijzen van een keten?
  * @returns {{level:'actueel'|'oud'|'verouderd'|'leeg'|'onbekend', label:string}}
