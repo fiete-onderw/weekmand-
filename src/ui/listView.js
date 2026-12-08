@@ -267,6 +267,11 @@ export function renderListView(container, { store }) {
       'aria-describedby': 'own-price-hint own-price-error',
     });
     const error = h('p', { class: 'error', id: 'own-price-error', 'aria-live': 'polite' });
+    input.addEventListener('input', () => {
+      // Oude foutmelding weg zodra je opnieuw typt.
+      error.textContent = '';
+      input.removeAttribute('aria-invalid');
+    });
     const finish = (overrides, message) => {
       state.setOverrides(overrides);
       close();

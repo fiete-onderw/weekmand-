@@ -89,3 +89,24 @@ De gebruiker vroeg om alle fases door te bouwen; deze twee open vragen zijn besl
 **Gevolg:** voor alle ketens blijft Checkjebon voorlopig de bron. De scraper staat klaar: zodra een supermarkt toestemming geeft (of de voorwaarden het toelaten), is het `enabled: true` zetten in `config.mjs`.
 
 **Kleine keuzes:** een 404 (product bestaat niet meer) telt niet als weerstand, maar wel als "niet gevonden" in het rapport. robots.txt die niet met HTTP 200 terugkomt, telt als "niet op te halen" (keten overslaan), ook bij 404. De drempel van 70% en de "3× hoger of lager"-controle vergelijken met de vorige geslaagde run (in `meta.json`) en met de Checkjebon-prijs van hetzelfde product.
+
+## 2026-12-08: Prijsleeftijd, eigen prijzen, opties en ontwerp (fase 1, 3, 4, 5 van "prijzen-en-ontwerp")
+
+**Fase 1, prijsleeftijd:** elke prijsoptie krijgt bron, datum en leeftijd (`actueel` ≤ 14 dagen, `oud` ≤ 60, `verouderd` > 60). "Gecontroleerd" = zekere match (`confident === true`) én actuele prijs (`isVerified` in `src/list/pricing.js`); verouderd en geschat zijn het nooit. Per product één status (`priceStatus`). Is een hele keten verouderd, dan staat er één rustige zin bovenaan die bon in plaats van een waarschuwing per product (die werd te luid).
+
+**Fase 3, eigen prijzen:**
+- De productkeuzes gingen van versie 1 (`{ ingId: { chainId, l } }`) naar versie 2 (`{ ingId: { product?, price? } }`); `storage.js` kreeg migraties (`load(key, versie, { migrate })`) en slaat de nieuwe versie meteen op.
+- Een eigen prijs geldt per verpakking van het product waarbij hij is ingevuld (zonder product: als totaal). Hij telt mee in `best()` en `unitPrice()`, dus ook in de menuplanner.
+- Kies je daarna een ander product, dan vervalt de eigen prijs (die hoorde bij het vorige product); de app meldt dat.
+- De knop "Prijs aanpassen" is het bedrag zelf (met potloodje en schermlezerlabel "Prijs aanpassen voor …"), in plaats van een extra tekstknop per product: dat hield de rijen rustig op 375 px.
+
+**Fase 4, opties:** `topOptions()` (`src/list/topOptions.js`) neemt alleen echte producten met een link en een bekende verpakking, sorteert op totaalprijs voor de benodigde hoeveelheid, zet zekere matches vóór onzekere en toont er maximaal 3. Het woord "aanbieding" gebruiken we niet: Dirk zet "Aanbieding:" voor élke producttitel, dus dat is geen betrouwbaar signaal, en Checkjebon geeft het niet aan.
+
+**Fase 5, ontwerp:** plan in `docs/ontwerp.md` (de lijst als kassabon, kassastrook als enige opvallende element). Lettertype Atkinson Hyperlegible wordt meegebundeld (OFL), zodat het offline werkt en er niets naar Google gaat. Koppen overal in zinsletters. Bevindingen van `web-design-guidelines` zijn opgelost, behalve:
+- Title Case (geldt niet, zie `CLAUDE.md`);
+- het lettertype voorladen (`preload`): Vite geeft het bestand een hash, en `font-display: swap` voorkomt onzichtbare tekst;
+- de winkelfilter in de URL: die is tijdelijk, zoals in een app.
+
+**Testen:** de browsertest staat in `tests/browser/test_lijst.py` (Python Playwright, skill `webapp-testing`). In deze sessie is het Python-pakket met `pip` geïnstalleerd en is de al aanwezige Chromium gebruikt (geen extra browserdownload).
+
+**Gevonden en opgelost:** "Citroen" matchte bij AH een "Grolsch Radler citroen 0.0%"; de uitsluitwoorden van citroen zijn aangevuld (radler, bier, frisdrank, limonade, siroop, thee, water). `match.js` is niet aangepast.
