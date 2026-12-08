@@ -2330,3 +2330,65 @@ summary {
   grid-area: action;
   min-height: 44px;
 }
+
+/* ==========================================================================
+   Winkels: een keuzelijstje op één vel (docs/ontwerp.md, deel 2)
+   ========================================================================== */
+
+.store-list {
+  display: block;
+  background: var(--surface);
+  border-radius: 14px;
+  box-shadow: 0 1px 0 var(--border);
+  overflow: hidden;
+}
+
+/* In de buurtkaart staat de lijst al op een vel: geen tweede vel erin. */
+.card .store-list {
+  margin: 12px -18px 4px;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.store {
+  min-height: 64px;
+  padding: 12px 16px 12px 18px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  transition: background-color 0.18s;
+}
+
+.store + .store {
+  border-top: 1px solid var(--border);
+}
+
+.store:active:not(:disabled) {
+  transform: none;
+}
+
+.store:focus-visible {
+  outline-offset: -3px;
+}
+
+.store.selected {
+  background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface));
+}
+
+/* Verouderd is oker en rustig, nooit rood alarm (deel 1, principe 2). */
+.status-verouderd {
+  color: var(--warn);
+}
+
+.status-verouderd::before {
+  background: var(--warn);
+}
+
+/* Een keten zonder prijsdata is niet te kiezen: dan ook geen leeg vinkrondje. */
+.store:disabled .tick {
+  visibility: hidden;
+}

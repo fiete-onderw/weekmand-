@@ -1,5 +1,5 @@
 // Winkels kiezen: via je locatie (OpenStreetMap) of door zelf ketens aan te tikken. Maximaal 2.
-import { h, setContent, toast, skeleton, pageHead, banner, avatar } from './dom.js';
+import { h, setContent, toast, skeleton, pageHead, banner } from './dom.js';
 import { icon } from './icons.js';
 import { createAppState, MAX_STORES } from '../state.js';
 import { loadMeta } from '../data/priceData.js';
@@ -83,7 +83,6 @@ export function renderStoresView(container, { store }) {
     return h(
       'button',
       { type: 'button', class: `store${selected ? ' selected' : ''}`, 'aria-pressed': String(selected), disabled: fresh.level === 'leeg', onclick: () => toggle(chain.id) },
-      avatar(chain.name),
       h(
         'span',
         { class: 'store-text' },
@@ -115,11 +114,11 @@ export function renderStoresView(container, { store }) {
                   'div',
                   { class: 'store-list' },
                   nearby.stores.slice(0, 8).map((s) => {
-                    const where = `${s.distance.toFixed(1).replace('.', ',')} km · ${s.name}${s.address ? `, ${s.address}` : ''}`;
+                    const where = `${s.distance.toFixed(1).replace('.', ',')} km, ${s.name}${s.address ? `, ${s.address}` : ''}`;
                     const chain = s.chainId && chainsById[s.chainId];
                     return chain
                       ? chainButton(chain, where)
-                      : h('div', { class: 'store unknown' }, avatar(s.name), h('span', { class: 'store-text' }, h('span', { class: 'store-name' }, s.name), h('span', { class: 'store-meta' }, where), h('span', { class: 'status' }, 'Geen prijsdata voor deze winkel')));
+                      : h('div', { class: 'store unknown' }, h('span', { class: 'store-text' }, h('span', { class: 'store-name' }, s.name), h('span', { class: 'store-meta' }, where), h('span', { class: 'status' }, 'Geen prijsdata voor deze winkel')));
                   }),
                 )
               : h('p', { class: 'muted' }, `Geen supermarkten gevonden binnen ${RADIUS_M / 1000} km.`),
@@ -171,7 +170,7 @@ export function renderStoresView(container, { store }) {
           ? h('a', { class: 'btn btn-primary btn-lg btn-block', href: '#/menu' }, `Verder met ${selected.map((id) => chainsById[id]?.name ?? id).join(' en ')}`, icon('chevron'))
           : h('a', { class: 'btn btn-ghost btn-block', href: '#/menu' }, 'Later kiezen (prijzen worden geschat)'),
       ),
-      meta && h('p', { class: 'muted small', style: 'text-align:center' }, `Bron: ${meta.source.name} (${meta.source.license}) · © OpenStreetMap-bijdragers`),
+      meta && h('p', { class: 'muted small', style: 'text-align:center' }, `Prijzen: ${meta.source.name} (${meta.source.license}). Winkels in de buurt: © OpenStreetMap-bijdragers.`),
     );
   }
 }

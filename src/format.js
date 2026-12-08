@@ -64,12 +64,12 @@ export function freshness(chain, today = new Date()) {
   return { level: 'verouderd', label: `Verouderd: prijzen van ${formatDate(chain.lastChanged)}` };
 }
 
-/** Korte versie voor in lijsten: "Actueel · 25 nov 2026". */
+/** Korte versie voor in lijsten: "Actueel, prijzen van 25 nov 2026". */
 export function freshnessShort(chain, today = new Date()) {
   const f = freshness(chain, today);
   if (f.level === 'leeg') return { level: f.level, label: 'Geen prijsdata' };
   if (f.level === 'onbekend') return { level: f.level, label: 'Datum onbekend' };
   const weeks = Math.round(daysSince(chain.lastChanged, today) / 7);
   const word = f.level === 'actueel' ? 'Actueel' : f.level === 'oud' ? `${weeks} weken oud` : 'Verouderd';
-  return { level: f.level, label: `${word} · ${formatDate(chain.lastChanged)}` };
+  return { level: f.level, label: `${word}, prijzen van ${formatDate(chain.lastChanged)}` };
 }
