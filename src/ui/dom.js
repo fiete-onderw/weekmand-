@@ -102,17 +102,6 @@ export function banner(kind, text, link = null) {
   );
 }
 
-/** Gekleurd vakje met de beginletters van een keten (geen echte logo's). */
-export function avatar(name) {
-  const words = name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
-  const first = words[0] ?? '?';
-  const initials = (words.length > 1 ? words[0][0] + words[1][0] : first.length <= 4 && first === first.toUpperCase() ? first.slice(0, 2) : first[0]).toUpperCase();
-  let hash = 0;
-  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  const hue = hash % 360;
-  return h('span', { class: 'avatar', style: `background:hsl(${hue} 45% 42%)`, 'aria-hidden': 'true' }, initials);
-}
-
 /**
  * De kassastrook (docs/ontwerp.md): plakt onderaan en toont een totaal, wat er over is van het budget,
  * een balk en een korte notitie. Gebruikt op de lijst (balk = in je mandje) en het menu (balk = budget).

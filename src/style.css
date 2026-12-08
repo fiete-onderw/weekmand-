@@ -896,19 +896,6 @@ textarea:focus {
   cursor: default;
 }
 
-.avatar {
-  flex: none;
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  display: grid;
-  place-items: center;
-  font-weight: 800;
-  font-size: 0.95rem;
-  color: #fff;
-  letter-spacing: -0.02em;
-}
-
 .store-text {
   flex: 1;
   min-width: 0;
@@ -1188,27 +1175,6 @@ textarea:focus {
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--muted);
-}
-
-.store-heading {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 24px 4px 12px;
-}
-
-.store-heading .avatar {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  font-size: 0.8rem;
-}
-
-.store-heading h2 {
-  flex: 1;
-  margin: 0;
-  font-size: 1.2rem;
-  font-weight: 750;
 }
 
 .item {
