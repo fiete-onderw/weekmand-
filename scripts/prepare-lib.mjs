@@ -52,3 +52,22 @@ export function fallbackPrices(ingredients, chainFiles) {
 export function displayName(chain) {
   return String(chain.c ?? chain.n).replace(/\s*\(.*\)\s*$/, '');
 }
+
+/**
+ * Kies per keten de bron met de nieuwste prijsdatum (Checkjebon, scraper van vandaag of een eerdere
+ * scraperrun). Een bron zonder producten telt niet mee; zonder datum telt als oudst.
+ * Bij gelijke datum wint de bron die eerst in de lijst staat.
+ */
+export function pickNewest(candidates) {
+  let best = null;
+  for (const c of candidates) {
+    if (!c?.products?.length) continue;
+    if (!best || (c.date ?? '') > (best.date ?? '')) best = c;
+  }
+  return best;
+}
+
+/** De Checkjebon-gegevens van de vorige run (nieuw formaat in .checkjebon, oud formaat los). */
+export function previousCheckjebon(previous) {
+  return previous?.checkjebon ?? previous ?? null;
+}

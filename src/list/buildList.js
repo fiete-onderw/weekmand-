@@ -7,6 +7,7 @@ import { DEPARTMENTS, DIET_FORBIDDEN_TAGS } from '../data/constants.js';
 import { portionsFor, DAY_NAMES } from '../planner/planner.js';
 import { PLANNER_CONFIG } from '../planner/config.js';
 import { ingredientDisliked } from '../planner/rules.js';
+import { priceStatus } from './pricing.js';
 
 /** Mag dit ingrediënt volgens het profiel (dieet, allergieën, niet-lusten)? */
 export function ingredientAllowed(ing, profile) {
@@ -82,6 +83,7 @@ export function buildList({ needs, ingredientsById, priceIndex, pantryHave = new
       uses: need.uses,
       option,
       uncertain: !option || option.estimated || !option.confident,
+      priceStatus: priceStatus(option),
     };
     if (option) total += option.cost;
     if (item.uncertain) uncertainCount++;

@@ -1,8 +1,27 @@
 // Opmaak van bedragen, hoeveelheden en datums in Nederlandse notatie.
 
-/** 3.5 → "€ 3,50" */
+const EURO = new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' });
+const ONE_DECIMAL = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 1 });
+const INPUT_CENTS = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false });
+const INPUT_WHOLE = new Intl.NumberFormat('nl-NL', { maximumFractionDigits: 0, useGrouping: false });
+const KM = new Intl.NumberFormat('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+/**
+ * Bedrag zoals je het in een invoerveld typt: 2.5 → "2,50", zonder euroteken en zonder punt voor
+ * duizendtallen. Met `trimWhole` wordt een heel bedrag kort geschreven: 80 → "80".
+ */
+export function amountInput(amount, { trimWhole = false } = {}) {
+  return trimWhole && Number.isInteger(amount) ? INPUT_WHOLE.format(amount) : INPUT_CENTS.format(amount);
+}
+
+/** Afstand in kilometers: 0.43 → "0,4 km". */
+export function formatKm(km) {
+  return `${KM.format(km)} km`;
+}
+
+/** 3.5 → "€ 3,50" (met een vaste spatie, zodat € en bedrag niet over twee regels breken) */
 export function euro(amount) {
-  return '€ ' + Number(amount).toFixed(2).replace('.', ',');
+  return EURO.format(Number(amount));
 }
 
 /** Prijs per kg / liter / stuk als tekst. `valuePerUnit` is per gram, ml of stuk. */
@@ -12,7 +31,7 @@ export function unitPriceText(valuePerUnit, ingredient) {
   return `${euro(valuePerUnit)}/stuk`;
 }
 
-const dec = (n) => String(Math.round(n * 10) / 10).replace('.', ',');
+const dec = (n) => ONE_DECIMAL.format(n);
 
 /** Hoeveelheid leesbaar: 1250 g → "1,3 kg", 2.5 stuk → "2½ stuks". */
 export function formatAmount(amount, unit) {
@@ -41,6 +60,13 @@ export function daysSince(isoDate, today = new Date()) {
   return Math.max(0, Math.round((today - then) / 86400000));
 }
 
+/** Hoe oud is een prijs? 'actueel' (≤ 14 dagen), 'oud' (≤ 60), 'verouderd' (> 60) of 'onbekend'. */
+export function ageLevel(isoDate, today = new Date()) {
+  const days = daysSince(isoDate, today);
+  if (days === null) return 'onbekend';
+  return days <= 14 ? 'actueel' : days <= 60 ? 'oud' : 'verouderd';
+}
+
 /**
  * Hoe vers zijn de prijzen van een keten?
  * @returns {{level:'actueel'|'oud'|'verouderd'|'leeg'|'onbekend', label:string}}
@@ -54,12 +80,12 @@ export function freshness(chain, today = new Date()) {
   return { level: 'verouderd', label: `Verouderd: prijzen van ${formatDate(chain.lastChanged)}` };
 }
 
-/** Korte versie voor in lijsten: "Actueel · 25 nov 2026". */
+/** Korte versie voor in lijsten: "Actueel, prijzen van 25 nov 2026". */
 export function freshnessShort(chain, today = new Date()) {
   const f = freshness(chain, today);
   if (f.level === 'leeg') return { level: f.level, label: 'Geen prijsdata' };
   if (f.level === 'onbekend') return { level: f.level, label: 'Datum onbekend' };
   const weeks = Math.round(daysSince(chain.lastChanged, today) / 7);
   const word = f.level === 'actueel' ? 'Actueel' : f.level === 'oud' ? `${weeks} weken oud` : 'Verouderd';
-  return { level: f.level, label: `${word} · ${formatDate(chain.lastChanged)}` };
+  return { level: f.level, label: `${word}, prijzen van ${formatDate(chain.lastChanged)}` };
 }

@@ -1131,11 +1131,15 @@
       "afwasmiddel",
       "clear",
       "wasmiddel",
-      "reiniger",
       "pulco",
       "spray",
       "handzeep",
-      "zeep"
+      "zeep",
+      "radler",
+      "bier",
+      "0 0",
+      "siroop",
+      "ice tea"
     ],
     "pack": 3,
     "unitWeight": 100

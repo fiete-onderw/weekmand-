@@ -5,6 +5,7 @@
 // productnamen komen van buiten (supermarktdata) en mogen nooit als code uitgevoerd worden.
 
 import { icon } from './icons.js';
+import { euro } from '../format.js';
 
 export function h(tag, props = {}, ...children) {
   const el = document.createElement(tag);
@@ -29,18 +30,47 @@ export function setContent(el, ...children) {
 
 let toastTimer = null;
 
-/** Korte melding onderin het scherm ("Opgeslagen"). */
-export function toast(text) {
+/**
+ * Korte melding onderin het scherm ("Opgeslagen").
+ * Met `action` ({ label, onClick }) krijgt de melding een knop, bijvoorbeeld "Ongedaan maken".
+ * Zo'n melding blijft langer staan, en blijft staan zolang je er met muis of toetsenbord op zit.
+ */
+export function toast(text, action = null) {
   let el = document.querySelector('.toast');
   if (!el) {
     el = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
     document.body.append(el);
     window.addEventListener('hashchange', () => el.classList.remove('visible')); // niet over het volgende scherm
+    const hold = () => clearTimeout(toastTimer);
+    const release = () => {
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('visible'), 2500);
+    };
+    el.addEventListener('pointerenter', hold);
+    el.addEventListener('focusin', hold);
+    el.addEventListener('pointerleave', release);
+    el.addEventListener('focusout', release);
   }
-  el.textContent = text;
+  el.replaceChildren(
+    h('span', {}, text),
+    action &&
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'toast-action',
+          onclick: () => {
+            el.classList.remove('visible');
+            action.onClick();
+          },
+        },
+        action.label,
+      ),
+  );
+  el.classList.toggle('has-action', Boolean(action));
   el.classList.add('visible');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => el.classList.remove('visible'), 2000);
+  toastTimer = setTimeout(() => el.classList.remove('visible'), action ? 6000 : 2000);
 }
 
 /**
@@ -101,24 +131,27 @@ export function banner(kind, text, link = null) {
   );
 }
 
-/** Voortgangsbalk voor budget: groen onder budget, oranje bijna, rood erover. */
-export function budgetBar(total, budget) {
+/**
+ * De kassastrook (docs/ontwerp.md): plakt onderaan en toont een totaal, wat er over is van het budget,
+ * een balk en een korte notitie. Gebruikt op de lijst (balk = in je mandje) en het menu (balk = budget).
+ */
+export function receipt({ label, total, budget, bar, note }) {
   const share = budget ? total / budget : 0;
   const level = share > 1 ? 'over' : share > 0.9 ? 'near' : 'ok';
   return h(
     'div',
-    { class: `budget-bar ${level}`, role: 'meter', 'aria-valuemin': 0, 'aria-valuemax': budget || 0, 'aria-valuenow': Math.round(total), 'aria-label': 'Weekkosten ten opzichte van budget' },
-    h('span', { style: `width:${Math.min(100, Math.round(share * 100))}%` }),
+    { class: `receipt ${level}`, role: 'status', 'aria-live': 'polite' },
+    h(
+      'div',
+      { class: 'receipt-row' },
+      h('span', { class: 'receipt-total' }, `${label} `, h('span', { class: 'amount' }, euro(total))),
+      h('span', { class: 'receipt-budget' }, budget ? (total > budget ? `${euro(total - budget)} boven budget` : `nog ${euro(budget - total)} over`) : 'geen budget ingesteld'),
+    ),
+    h(
+      'div',
+      { class: 'receipt-row' },
+      h('span', { class: 'receipt-bar', 'aria-hidden': 'true' }, h('span', { style: `transform:scaleX(${Math.min(1, Math.max(0, bar)).toFixed(3)})` })),
+      h('span', { class: 'receipt-count' }, note),
+    ),
   );
-}
-
-/** Gekleurd vakje met de beginletters van een keten (geen echte logo's). */
-export function avatar(name) {
-  const words = name.replace(/[^A-Za-z ]/g, '').split(/\s+/).filter(Boolean);
-  const first = words[0] ?? '?';
-  const initials = (words.length > 1 ? words[0][0] + words[1][0] : first.length <= 4 && first === first.toUpperCase() ? first.slice(0, 2) : first[0]).toUpperCase();
-  let hash = 0;
-  for (const ch of name) hash = (hash * 31 + ch.charCodeAt(0)) >>> 0;
-  const hue = hash % 360;
-  return h('span', { class: 'avatar', style: `background:hsl(${hue} 45% 42%)`, 'aria-hidden': 'true' }, initials);
 }

@@ -8,3 +8,10 @@ dist/
 .DS_Store
 *.log
 public/data/
+
+# Uitvoer van de prijs-scraper (wordt in GitHub Actions gemaakt)
+scraped/
+
+# Browsertest (CI en lokaal)
+.venv-browsertest/
+browser-screenshots/

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { createContext, planWeek, replaceDay, scoreRecipe, exclusionReason, explainMenu, rankCandidates } from '../src/planner/planner.js';
-import { createPriceIndex } from '../src/list/pricing.js';
+import { createContext, planWeek, planNewWeek, replaceDay, scoreRecipe, exclusionReason, explainMenu, rankCandidates } from '../src/planner/planner.js';
+import { createPriceIndex, isVerified, priceStatus } from '../src/list/pricing.js';
 import { computeNeeds, buildList, createCostFn } from '../src/list/buildList.js';
 import { createDefaultProfile, normalizeProfile } from '../src/profile.js';
 
@@ -68,6 +68,33 @@ describe('harde filters', () => {
     const quick = ctxFor(profile({ maxCookingTimeWeekday: 20 }));
     expect(exclusionReason(RECIPES[0], 0, quick)).toBe('kooktijd'); // maandag: 25 min te lang
     expect(exclusionReason(RECIPES[0], 6, quick)).toBeNull(); // zondag: geen limiet
+  });
+});
+
+describe('planNewWeek', () => {
+  const ctx = ctxFor(profile({ dinnersPerWeek: 5 }));
+  const ids = (m) => m.days.map((d) => (d.skipped ? '-' : d.recipeId)).join();
+
+  it('geeft een ander menu, ook als de eerste seed hetzelfde menu zou opleveren', () => {
+    const previous = planWeek(ctx, { seed: 11 });
+    // Met dezelfde seed zou planWeek exact hetzelfde menu geven …
+    expect(ids(planWeek(ctx, { seed: 11, previous }))).toBe(ids(previous));
+    // … planNewWeek probeert dan een volgende seed.
+    const { menu, changed } = planNewWeek(ctx, { previous, seed: 11 });
+    expect(changed).toBe(true);
+    expect(ids(menu)).not.toBe(ids(previous));
+  });
+
+  it('meldt eerlijk dat er niets te veranderen valt als alle dagen vaststaan', () => {
+    const previous = planWeek(ctx, { seed: 5 });
+    for (const day of previous.days) if (!day.skipped) day.locked = true;
+    const { menu, changed } = planNewWeek(ctx, { previous, seed: 5 });
+    expect(changed).toBe(false);
+    expect(ids(menu)).toBe(ids(previous));
+  });
+
+  it('zonder vorig menu telt elk menu als nieuw', () => {
+    expect(planNewWeek(ctx, { seed: 3 }).changed).toBe(true);
   });
 });
 
@@ -197,8 +224,33 @@ describe('prijzen en budget', () => {
     expect(index.best('tofu', 375).cand.l).toBe('tofu');
   });
 
+  it('geeft bij elke optie de bron, de datum en de leeftijd van de prijs', () => {
+    const today = new Date('2026-12-08T12:00:00');
+    const fresh = createPriceIndex({ chains: [{ ...CHAIN, lastChanged: '2026-12-01', source: { name: 'Checkjebon' } }], today });
+    const old = createPriceIndex({ chains: [{ ...CHAIN, lastChanged: '2025-11-13' }], today });
+    const o = fresh.best('kipfilet', 300);
+    expect(o).toMatchObject({ source: 'Checkjebon', priceDate: '2026-12-01', age: 'actueel' });
+    expect(isVerified(o)).toBe(true);
+    const outdated = old.best('kipfilet', 300);
+    expect(outdated.age).toBe('verouderd');
+    expect(isVerified(outdated)).toBe(false); // zekere match, maar verouderde prijs
+    expect(isVerified(fresh.best('ui', 2))).toBe(false); // geschat is nooit gecontroleerd
+  });
+
+  it('geeft elke prijs één status', () => {
+    const today = new Date('2026-12-08T12:00:00');
+    const at = (lastChanged) => createPriceIndex({ chains: [{ ...CHAIN, lastChanged }], fallback: { ui: 0.2 }, today });
+    expect(priceStatus(at('2026-12-01').best('kipfilet', 300))).toBe('gecontroleerd');
+    expect(priceStatus(at('2026-10-20').best('kipfilet', 300))).toBe('oud');
+    expect(priceStatus(at('2025-11-13').best('kipfilet', 300))).toBe('verouderd');
+    expect(priceStatus(at('2026-12-01').best('ui', 2))).toBe('geschat');
+    const unsure = createPriceIndex({ chains: [{ ...CHAIN, lastChanged: '2026-12-01', products: { tofu: [CHAIN.products.tofu[1]] } }], today });
+    expect(priceStatus(unsure.best('tofu', 375))).toBe('controleer');
+    expect(priceStatus(null)).toBe('geschat');
+  });
+
   it('respecteert de keuze van de gebruiker', () => {
-    const own = createPriceIndex({ chains: [CHAIN], overrides: { kipfilet: { chainId: 'jumbo', l: 'kip1000' } } });
+    const own = createPriceIndex({ chains: [CHAIN], overrides: { kipfilet: { product: { chainId: 'jumbo', l: 'kip1000' } } } });
     const best = own.best('kipfilet', 300);
     expect(best.cand.l).toBe('kip1000');
     expect(best.userChoice).toBe(true);

@@ -19,6 +19,22 @@ describe('createStore', () => {
     expect(store.load('test', 2)).toBeNull();
   });
 
+  it('zet een oudere versie om met een migratie en bewaart de nieuwe versie', () => {
+    const backend = createMemoryBackend();
+    const store = createStore(backend);
+    store.save('keuzes', 1, { kip: 'a' });
+    const migrate = { 1: (old) => Object.fromEntries(Object.entries(old).map(([k, v]) => [k, { product: v }])) };
+    expect(store.load('keuzes', 2, { migrate }).data).toEqual({ kip: { product: 'a' } });
+    expect(JSON.parse(backend.getItem('weekmand:keuzes')).version).toBe(2); // meteen opgeslagen
+    expect(store.load('keuzes', 2).data).toEqual({ kip: { product: 'a' } }); // daarna zonder migratie
+  });
+
+  it('geeft null als er geen migratie is voor een oude versie', () => {
+    const store = createStore(createMemoryBackend());
+    store.save('keuzes', 1, {});
+    expect(store.load('keuzes', 3, { migrate: { 1: (d) => d } })).toBeNull(); // 2 → 3 ontbreekt
+  });
+
   it('negeert kapotte JSON in plaats van te crashen', () => {
     const backend = createMemoryBackend();
     backend.setItem('weekmand:test', '{dit is geen json');

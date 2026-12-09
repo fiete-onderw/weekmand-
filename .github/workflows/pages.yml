@@ -1,7 +1,7 @@
 # Testen, bouwen en publiceren op GitHub Pages.
 #
 # Wat gebeurt er?
-# - Bij elke push (op elke branch): tests draaien en de app bouwen.
+# - Bij elke push (op elke branch): tests draaien, de app bouwen en hem in een browser testen.
 # - Alleen op de standaardbranch: het resultaat publiceren op GitHub Pages.
 # - Elke ochtend opnieuw, zodat de prijsdata van Checkjebon vers blijft.
 # - Falen de tests, dan wordt er niets gepubliceerd.
@@ -14,6 +14,15 @@ on:
   push:
     branches: ['**']
   workflow_dispatch: # handmatig starten via het tabblad Actions
+    inputs:
+      verken:
+        description: 'Scraper alleen laten verkennen (robots.txt, voorwaarden, 3 voorbeeldpagina''s)'
+        type: boolean
+        default: false
+      ketens:
+        description: 'Alleen deze ketens scrapen, gescheiden door komma''s (leeg = alle)'
+        type: string
+        default: ''
   schedule:
     - cron: '23 7 * * *' # dagelijks om 07:23 UTC (Checkjebon werkt rond 06:00-07:00 UTC bij)
 
@@ -46,6 +55,32 @@ jobs:
       - name: Tests draaien
         run: npm test
 
+      # De eigen scraper draait alleen bij het dagelijkse schema en bij handmatig starten,
+      # nooit bij een gewone push. Mislukt hij, dan gaat het publiceren gewoon door
+      # met de vorige data (continue-on-error). Regels: .claude/skills/verantwoord-scrapen.
+      - name: Prijzen ophalen bij supermarkten (eigen scraper)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        continue-on-error: true
+        timeout-minutes: 90
+        env:
+          VERKEN: ${{ inputs.verken }}
+          KETENS: ${{ inputs.ketens }}
+        run: |
+          export PREV_DATA_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/data/"
+          ARGS=""
+          if [ "$VERKEN" = "true" ]; then ARGS="--verken"; fi
+          if [[ "$KETENS" =~ ^[a-z,]+$ ]]; then ARGS="$ARGS --ketens=$KETENS"; fi
+          node scripts/scrapers/run.mjs $ARGS
+
+      - name: Scraper-rapport en ruwe antwoorden bewaren
+        if: always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+        uses: actions/upload-artifact@v7
+        with:
+          name: scraper-rapport
+          path: scraped/
+          if-no-files-found: ignore
+          retention-days: 14
+
       - name: Prijsdata ophalen en verwerken (Checkjebon)
         run: |
           export PREV_DATA_URL="https://${GITHUB_REPOSITORY_OWNER}.github.io/${GITHUB_REPOSITORY#*/}/data/"
@@ -53,6 +88,32 @@ jobs:
 
       - name: App bouwen
         run: npm run build
+
+      # Browsertest (skill webapp-testing): de gebouwde app in Chromium op 375 px, licht en donker.
+      # Draait met de echte prijsdata van deze run; mislukt hij, dan wordt er niets gepubliceerd.
+      # Python staat al op de runner; een venv voorkomt de "externally managed"-fout van pip.
+      - name: Playwright en Chromium installeren (voor de browsertest)
+        run: |
+          python3 -m venv .venv-browsertest
+          .venv-browsertest/bin/pip install --quiet -r tests/browser/requirements.txt
+          .venv-browsertest/bin/python -m playwright install --with-deps chromium
+
+      - name: Browsertest (lijst, prijzen, opties)
+        timeout-minutes: 10
+        run: |
+          mkdir -p browser-screenshots
+          .venv-browsertest/bin/python .claude/skills/webapp-testing/scripts/with_server.py \
+            --server "npx vite preview --port 4180 --strictPort --base /weekmand-/" --port 4180 \
+            -- .venv-browsertest/bin/python tests/browser/test_lijst.py browser-screenshots
+
+      - name: Screenshots van de browsertest bewaren
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: browser-screenshots
+          path: browser-screenshots/
+          if-no-files-found: ignore
+          retention-days: 14
 
       - name: Gebouwde app klaarzetten voor GitHub Pages
         if: github.event_name == 'schedule' || github.ref_name == github.event.repository.default_branch
