@@ -11,3 +11,10 @@
 
 - De app is Nederlandstalig. Gebruik in koppen en knoppen gewone zinsletters ("Lijst opslaan"), geen Engelse Title Case. Die regel uit `web-design-guidelines` geldt hier niet.
 - Ontwerp mobiel eerst: de app is bedoeld voor gebruik op de telefoon (iOS en Android).
+
+## Geheimen (API-sleutels, tokens, wachtwoorden)
+
+- Zet nooit een API-sleutel, token of wachtwoord in code, config of commits. Ook niet tijdelijk, ook niet "alleen om te testen".
+- Krijg je een sleutel van de gebruiker? Stop eerst en vraag toestemming voordat je er iets mee doet.
+- Geheimen horen in GitHub: Settings → Secrets and variables → Actions. Gebruik ze in workflows als `${{ secrets.NAAM }}`.
+- De app draait op GitHub Pages: alles in de browsercode is openbaar. Een geheime sleutel mag dus alleen in een workflow, nooit in `src/` of `public/`.
