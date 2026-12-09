@@ -8,3 +8,7 @@ dist/
 .DS_Store
 *.log
 public/data/
+
+# Geheimen: nooit committen
+.env
+.env.*
